@@ -60,7 +60,12 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - Ableton Live 12.4 (Lite) was tested by hand on 2026-12-23 with both volcas: the effect goes on an empty MIDI track, a second track takes its MIDI ("MIDI From", then "VolcaMos") and sends it out.
   Notes and CCs both arrive: one held note, recorded from the keys, changed with every sound, and went from -67 dB with Cutoff at 0 to -40 dB at 127. Live's MIDI To channel replaces the
   plugin's. Its VST3 system folders leave out `%LOCALAPPDATA%\Programs\Common\VST3`, and it hides the plugin window when another track is selected.
-  Not tested there: automation of the parameters, and opening a saved set again.
+  A saved set opens with its sound and sends it when the song starts. Not tested there: automation of the parameters.
+- Two tracks in Live do not carry clips. With the plugin on the volca's audio track and one MIDI track that takes its MIDI, browsing and the audition work, but on that MIDI track a clip is silent with Monitor In,
+  and with Auto it plays while the plugin's CCs no longer arrive. A sidechain offers no hardware inputs. External Instrument could save a track, but Lite does not have it: untested.
+- **The Octave CC of the volca keys does not move notes that come in over MIDI** (measured 2026-12-23: C#4 stays 277 Hz at 32', 16', 8' and 4', also with a new note, while Cutoff on the same route works).
+  It counts for the volca's own keys and sequencer. Owners say the same of the bass (elektronauts.com, "Changing octaves for external instrument (Volca Bass)"); not measured here.
+  So the octave of a preset is not heard in the audition or in a song. The plugin does not make up for it yet.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware

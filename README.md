@@ -81,11 +81,15 @@ Live passes a plugin's MIDI on through a second track, so each volca takes two M
 4. Set **MIDI To** of that second track to your MIDI output and the channel of the volca. That channel counts, not the one in VolcaMos.
 5. For the sound, set an audio track to the input the volca comes back on, with **Monitor** on **In**.
 
+With only two tracks you can still browse, and play on the volca itself: put VolcaMos on the audio track of the volca, and let one MIDI track take its MIDI from there as in steps 3 and 4. Clips with notes need the third track.
+
 Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you built the plugin yourself, choose that folder as the VST3 custom folder.
 
 ### In every DAW
 
 A volca sends nothing back: a knob you turn on the synth is invisible to the plugin, and stays until the plugin sends that control again. **Send all** does so at once.
+
+**Octave** on a volca counts for its own keys and sequencer, not for notes that come in over MIDI. Play those higher or lower instead.
 
 | Key | |
 | --- | --- |
