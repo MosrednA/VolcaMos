@@ -1,5 +1,6 @@
 #include "core/Audition.h"
 #include "core/Dice.h"
+#include "core/NoteShift.h"
 #include "core/Patch.h"
 #include "core/Sender.h"
 
@@ -187,6 +188,51 @@ TEST_CASE ("Patterns stay within the voices of the synth and end every note")
         CHECK (most <= static_cast<size_t> (info (p.synth).voices));
         CHECK (p.beats * 0.5 <= 5.0);
     }
+}
+
+TEST_CASE ("Octave moves notes by octaves and every note ends where it began")
+{
+    CHECK (octaveShift (Synth::keys, 0) == -24); // 32'
+    CHECK (octaveShift (Synth::keys, 2) == 0);   // 8'
+    CHECK (octaveShift (Synth::keys, 5) == 36);  // 1'
+    CHECK (octaveShift (Synth::bass, 0) == -24);
+    CHECK (octaveShift (Synth::bass, 2) == 0);
+    for (const auto s : { Synth::keys, Synth::bass })
+        CHECK (octaveShift (s, Patch (s).value[static_cast<size_t> (info (s).findControl ("octave"))]) == 0);
+
+    std::mt19937 random (5);
+    NoteShift notes;
+    std::map<int, int> down; // by pitch
+    std::map<int, bool> keys;
+    int shift = 0;
+    for (int i = 0; i < 20000; ++i)
+    {
+        if (random() % 10 == 0)
+            shift = 12 * (static_cast<int> (random() % 6) - 2);
+        const int key = static_cast<int> (random() % 12) + (random() % 2 ? 0 : 116); // both ends of MIDI; keys an octave apart are never down together
+        if (keys[key])
+            --down[notes.finish (3, key, shift)];
+        else
+        {
+            const int pitch = notes.begin (3, key, shift, [&] (int old) { --down[old]; });
+            CHECK (pitch >= 0);
+            CHECK (pitch <= 127);
+            CHECK ((pitch - key) % 12 == 0);
+            ++down[pitch];
+        }
+        keys[key] = ! keys[key];
+    }
+    for (const auto& [key, isDown] : keys)
+        if (isDown)
+            --down[notes.finish (3, key, shift)];
+    for (const auto& [pitch, n] : down)
+        CHECK (n == 0);
+    // The same key again without an end in between, an octave lower
+    int ended = -1;
+    CHECK (notes.begin (0, 60, 0, [&] (int old) { ended = old; }) == 60);
+    CHECK (notes.begin (0, 60, -12, [&] (int old) { ended = old; }) == 48);
+    CHECK (ended == 60);
+    CHECK (notes.finish (0, 60, 0) == 48);
 }
 
 TEST_CASE ("The audition ends its notes whenever it is stopped, restarted or runs out")

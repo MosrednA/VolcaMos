@@ -59,6 +59,7 @@ VolcaMosProcessor::VolcaMosProcessor()
         }
     }
     busy.reserve (4096);
+    moved.ensureSize (16384);
 }
 
 void VolcaMosProcessor::prepareToPlay (double rate, int)
@@ -87,6 +88,29 @@ void VolcaMosProcessor::adoptTarget (Emit&& emit)
     sender.resend();
 }
 
+void VolcaMosProcessor::moveNotes (juce::MidiBuffer& midi, int semitones)
+{
+    moved.clear();
+    for (const auto m : midi)
+    {
+        const int kind = m.data[0] & 0xF0, channel = m.data[0] & 0x0F;
+        if (m.numBytes != 3 || kind < 0x80 || kind > 0xA0)
+        {
+            moved.addEvent (m.data, m.numBytes, m.samplePosition);
+            continue;
+        }
+        const int key = m.data[1];
+        int pitch = 0;
+        if (kind == 0x90 && m.data[2] > 0)
+            pitch = trackNotes.begin (channel, key, semitones, [&] (int old) { moved.addEvent (juce::MidiMessage::noteOff (channel + 1, old), m.samplePosition); });
+        else
+            pitch = kind == 0xA0 ? trackNotes.find (channel, key, semitones) : trackNotes.finish (channel, key, semitones);
+        const juce::uint8 data[] { m.data[0], static_cast<juce::uint8> (pitch), m.data[2] };
+        moved.addEvent (data, 3, m.samplePosition);
+    }
+    midi.swapWith (moved);
+}
+
 void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
 {
     const int count = audio.getNumSamples();
@@ -99,6 +123,9 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
             bpm = position->getBpm().orFallback (bpm);
         }
 
+    const auto shift = [this] (Synth s) { return octaveShift (s, param (s, s == Synth::keys ? static_cast<int> (keys::octave) : static_cast<int> (bass::octave)).get()); };
+    moveNotes (midi, shift (synth()));
+
     busy.clear();
     const auto occupy = [this] (int at) { if (busy.size() < busy.capacity()) busy.push_back (at); };
     bool played = false;
@@ -108,8 +135,9 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
         played = played || (m.numBytes == 3 && (m.data[0] & 0xF0) == 0x90 && m.data[2] > 0);
     }
 
-    const auto note = [&] (int at, int pitch, bool on)
+    const auto note = [&] (int at, int key, bool on)
     {
+        const int pitch = on ? auditionNotes.begin (targetChannel - 1, key, shift (target), [] (int) {}) : auditionNotes.finish (targetChannel - 1, key, shift (target));
         midi.addEvent (on ? juce::MidiMessage::noteOn (targetChannel, pitch, static_cast<juce::uint8> (100)) : juce::MidiMessage::noteOff (targetChannel, pitch), at);
         occupy (at);
     };
@@ -132,7 +160,8 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
 
 void VolcaMosProcessor::processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer& midi)
 {
-    audition.cancel ([&] (int at, int pitch, bool) { midi.addEvent (juce::MidiMessage::noteOff (juce::jmax (1, targetChannel), pitch), at); });
+    moveNotes (midi, 0); // as played, and what still sounds ends where it began
+    audition.cancel ([&] (int at, int key, bool) { midi.addEvent (juce::MidiMessage::noteOff (targetChannel, auditionNotes.finish (targetChannel - 1, key, 0)), at); });
     sender.resend();
 }
 

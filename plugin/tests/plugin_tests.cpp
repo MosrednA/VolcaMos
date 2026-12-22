@@ -189,6 +189,88 @@ TEST_CASE ("The user's own keys take over from the audition")
     CHECK (t.take().empty());
 }
 
+TEST_CASE ("The Octave of the sound moves the song's notes and the audition")
+{
+    const auto pitches = [] (const std::vector<juce::MidiMessage>& list, bool on)
+    {
+        std::vector<int> out;
+        for (const auto& m : list)
+            if (on ? m.isNoteOn() : m.isNoteOff())
+                out.push_back (m.getNoteNumber());
+        return out;
+    };
+    const auto key = [] (int number, bool on)
+    {
+        juce::MidiBuffer in;
+        in.addEvent (on ? juce::MidiMessage::noteOn (2, number, static_cast<juce::uint8> (77)) : juce::MidiMessage::noteOff (2, number), 30);
+        return in;
+    };
+    using Pitches = std::vector<int>;
+    Track t;
+    t.head.playing = true;
+    auto& octave = t.plugin.param (Synth::keys, keys::octave);
+    t.run (20, key (57, true));
+    auto out = t.take();
+    CHECK (pitches (out, true) == Pitches { 57 }); // 8' is as written
+    for (const auto& m : out)
+        if (m.isNoteOn())
+            CHECK (m.getVelocity() == 77);
+    octave.set (0); // 32', while the note is down
+    t.run (20, key (57, false));
+    CHECK (pitches (t.take(), false) == Pitches { 57 });
+    t.run (20, key (57, true));
+    CHECK (pitches (t.take(), true) == Pitches { 33 });
+    t.bypassed = true;
+    t.run (2, key (57, false));
+    CHECK (pitches (t.take(), false) == Pitches { 33 });
+    t.run (2, key (57, true));
+    t.run (2, key (57, false));
+    out = t.take();
+    CHECK (pitches (out, true) == Pitches { 57 });
+    CHECK (pitches (out, false) == Pitches { 57 });
+    t.bypassed = false;
+
+    t.head.playing = false;
+    t.run (20);
+    t.take();
+    t.plugin.play ("Chord");
+    t.run (20);
+    CHECK (pitches (t.take(), true) == Pitches { 33, 36, 40 });
+    octave.set (3);
+    t.plugin.stopListening();
+    t.run (2);
+    CHECK (pitches (t.take(), false) == Pitches { 33, 36, 40 });
+
+    // Everything else passes as it came.
+    juce::MidiBuffer in;
+    const juce::uint8 sysex[] { 0xF0, 0x42, 0x01, 0xF7 };
+    in.addEvent (sysex, 4, 5);
+    in.addEvent (juce::MidiMessage::pitchWheel (2, 9000), 6);
+    in.addEvent (juce::MidiMessage::programChange (2, 57), 7);
+    t.run (1);
+    t.take();
+    t.run (1, in);
+    out = t.take();
+    REQUIRE (out.size() == 3);
+    CHECK (out[0].isSysEx());
+    CHECK (out[1].getPitchWheelValue() == 9000);
+    CHECK (out[2].getProgramChangeNumber() == 57);
+}
+
+TEST_CASE ("What a control says about itself fits on the line")
+{
+    const auto width = [] (const juce::String& title, const juce::String& text)
+    {
+        return juce::GlyphArrangement::getStringWidth (theme::text (14.5f), title) + 14.0f + juce::GlyphArrangement::getStringWidth (theme::text (14.5f, theme::Weight::medium), text);
+    };
+    for (const auto s : { Synth::keys, Synth::bass })
+        for (const auto& c : info (s).controls)
+        {
+            INFO (c.name << ": " << c.help);
+            CHECK (width (c.name, c.help) < Panel::width - 48);
+        }
+}
+
 TEST_CASE ("Looping goes on until it is stopped")
 {
     Track t;

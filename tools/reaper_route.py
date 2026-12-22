@@ -49,8 +49,8 @@ def chunk(state: bytes) -> str:
 
 
 def state() -> bytes:
-    """A project in which the volca keys has Sustain at 33, as the plugin saves it."""
-    text = '<?xml version="1.0" encoding="UTF-8"?> <VolcaMos synth="keys" chosen="1" listen="1"><keys channel="2">volcamos 1&#10;synth keys&#10;sustain 33&#10;</keys></VolcaMos>'.encode()
+    """A project in which the volca keys has Sustain at 33 and Octave at 16', as the plugin saves it."""
+    text = '<?xml version="1.0" encoding="UTF-8"?> <VolcaMos synth="keys" chosen="1" listen="1"><keys channel="2">volcamos 1&#10;synth keys&#10;octave 16&#39;&#10;sustain 33&#10;</keys></VolcaMos>'.encode()
     return struct.pack("<II", 0x21324356, len(text)) + text + b"\0"
 
 
@@ -150,6 +150,7 @@ def main() -> int:
     ccs = [e for e in events if e[1] == 0xB1]
     checks = {
         "two notes in, two notes out": sum(1 for e in events if e[1] == 0x91) == 2 and sum(1 for e in events if e[1] == 0x81) == 2,
+        "Octave at 16' plays them an octave lower": [e[2] for e in events if e[1] in (0x91, 0x81)] == [48, 48, 52, 52],
         "nothing on another channel": all(e[1] & 15 == 1 for e in events),
         "all 16 controls go out when the song starts": len({e[2] for e in ccs if e[0] < 0.1}) == 16,
         "the project's own sound comes back": (51, 33) in {e[2:] for e in ccs if e[0] < 0.1},

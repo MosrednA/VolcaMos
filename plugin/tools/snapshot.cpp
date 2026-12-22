@@ -18,6 +18,7 @@
 //   --heard             while the pattern plays
 //   --silent            lets the pattern run out
 //   --set keys.cutoff=90
+//   --hint octave       the line at the bottom, as with the mouse over that control
 //   --prints 408x214    instead of the window: the picture of every sound of this volca, ten in a row; small sizes as in the list
 
 #include "../ui/Editor.h"
@@ -93,6 +94,14 @@ int main (int argc, char** argv)
                 for (auto* p : plugin.getParameters())
                     if (auto* mine = dynamic_cast<Parameter*> (p); mine != nullptr && mine->paramID == id)
                         mine->set (args[i].fromFirstOccurrenceOf ("=", false, false).getIntValue());
+            }
+            else if (a == "--hint")
+            {
+                const int c = volca::info (plugin.synth()).findControl (args[++i].toStdString());
+                if (c < 0)
+                    return fail ("No control " + args[i]);
+                const auto& control = plugin.param (plugin.synth(), c).info;
+                static_cast<Host&> (editor.panel).hint (control.name, control.help);
             }
             else if (a == "--prints")
             {

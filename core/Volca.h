@@ -29,7 +29,7 @@ struct Control
     const char* section; ///< the part of the panel it is in
     const char* name;
     const char* help;
-    int initial;
+    int initial;         ///< for Octave also the one that leaves notes as written
     std::vector<Choice> choices; ///< empty for a knob
     bool inPreset = true;
 

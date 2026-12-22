@@ -31,7 +31,7 @@ const Info keysInfo {
         { 11, "expression", "Level", "Expression", "How loud the synth plays. Presets leave it alone.", 127, {}, false },
         { 40, "voice", "VCO", "Voice", "Poly plays chords of three notes. The others put all three oscillators on one note.", 0,
           { { "Poly", 0, 12 }, { "Unison", 13, 37 }, { "Octave", 38, 62 }, { "Fifth", 63, 87 }, { "Unison Ring", 88, 112 }, { "Poly Ring", 113, 127 } } },
-        { 41, "octave", "VCO", "Octave", "The register: 32' is the lowest, 1' the highest.", 2,
+        { 41, "octave", "VCO", "Octave", "8' plays your notes as written, each step moves the next ones an octave. The volca does that for its own keys only, so the plugin does it here.", 2,
           { { "32'", 0, 21 }, { "16'", 22, 43 }, { "8'", 44, 65 }, { "4'", 66, 87 }, { "2'", 88, 109 }, { "1'", 110, 127 } } },
         { 42, "detune", "VCO", "Detune", "Spreads the three oscillators apart.", 16, {} },
         { 43, "vcoeg", "VCO", "EG Int", "How far the envelope bends the pitch.", 0, {} },
@@ -59,7 +59,7 @@ const Info bassInfo {
     {
         { 5, "slide", "Notes", "Slide Time", "How long a slide from one note to the next takes.", 30, {} },
         { 11, "expression", "Level", "Expression", "How loud the synth plays. Presets leave it alone.", 127, {}, false },
-        { 40, "octave", "VCO", "Octave", "The register of the keyboard, 1 is the lowest.", 2,
+        { 40, "octave", "VCO", "Octave", "3 plays your notes as written, each step moves the next ones an octave. The volca does that for its own keys only, so the plugin does it here.", 2,
           { { "1", 0, 21 }, { "2", 22, 43 }, { "3", 44, 65 }, { "4", 66, 87 }, { "5", 88, 109 }, { "6", 110, 127 } } },
         { 41, "lforate", "LFO", "Rate", "The speed of the LFO.", 50, {} },
         { 42, "lfoint", "LFO", "Int", "How much the LFO moves what its three switches point at.", 0, {} },

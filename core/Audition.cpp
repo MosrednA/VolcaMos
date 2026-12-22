@@ -18,8 +18,9 @@ Pattern::Pattern (const char* n, Synth s, double b, std::vector<Note> notes) : n
 const std::vector<Pattern>& patterns()
 {
     using enum Synth;
-    // A minor throughout, so that sounds can be compared. The bass sounds an
-    // octave below what is written here.
+    // A minor throughout, so that sounds can be compared. As they are at 8' and
+    // at 3; the Octave of the sound moves them. The keys have no note below A0,
+    // which is two octaves under the lowest one here.
     static const std::vector<Pattern> list {
         { "Chord", keys, 6, { { 0, 4, 57 }, { 0, 4, 60 }, { 0, 4, 64 } } },
         { "Two chords", keys, 8, { { 0, 3.4, 57 }, { 0, 3.4, 60 }, { 0, 3.4, 67 }, { 3.5, 3.2, 53 }, { 3.5, 3.2, 60 }, { 3.5, 3.2, 64 } } },
@@ -27,7 +28,7 @@ const std::vector<Pattern>& patterns()
                               { 2.5, 0.3, 55 }, { 2.5, 0.3, 59 }, { 2.5, 0.3, 62 } } },
         { "Arpeggio", keys, 6, { { 0, 0.4, 57 }, { 0.5, 0.4, 60 }, { 1, 0.4, 64 }, { 1.5, 0.4, 69 }, { 2, 0.4, 67 }, { 2.5, 0.4, 64 }, { 3, 0.4, 60 }, { 3.5, 0.4, 59 } } },
         { "Line", keys, 7, { { 0, 0.9, 57 }, { 1, 0.4, 60 }, { 1.5, 0.4, 62 }, { 2, 1.4, 64 }, { 3.5, 0.4, 62 }, { 4, 1.6, 57 } } },
-        { "Low line", keys, 5, { { 0, 0.7, 45 }, { 1, 0.2, 45 }, { 1.5, 0.4, 48 }, { 2, 0.7, 43 }, { 3, 0.8, 45 } } },
+        { "Low line", keys, 5, { { 0, 0.7, 45 }, { 1, 0.2, 45 }, { 1.5, 0.4, 48 }, { 2, 0.7, 52 }, { 3, 0.8, 45 } } },
         { "Long note", keys, 7, { { 0, 5, 45 } } },
         { "Few notes", keys, 7, { { 0, 0.5, 69 }, { 1.5, 0.5, 64 }, { 3, 0.5, 67 } } },
 

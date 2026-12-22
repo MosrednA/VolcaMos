@@ -10,7 +10,7 @@ sounds were designed from the parameters**, not by ear; expect corrections. 242 
 
 | Path | What |
 | --- | --- |
-| `core/` | Plain C++, no JUCE. `Volca` (the controls and hand controls of both synths), `Patch` (preset text), `Sender` (paces the CCs), `Audition` (the patterns), `Dice`. |
+| `core/` | Plain C++, no JUCE. `Volca` (the controls and hand controls of both synths), `Patch` (preset text), `Sender` (paces the CCs), `NoteShift` (Octave for MIDI notes), `Audition` (the patterns), `Dice`. |
 | `presets/*.volcamos` | Factory sounds, embedded in file name order: that order is the order in the browser. Grouped by hand position, so a long walk with arrow down needs nothing turned. |
 | `tools/found.py`, `tools/found.txt` | Patches other people share: links, tags and a pattern in git, the patches themselves only in `Documents/VolcaMos/Found`, because nobody states a licence. `docs/sources.md` says what was searched. |
 | `plugin/Processor`, `plugin/Library` | The JUCE side. The library (own, found and user sounds, favourites, hand positions, window size) is shared by all instances in a process and lives in `Documents/VolcaMos`. |
@@ -63,9 +63,10 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
   A saved set opens with its sound and sends it when the song starts. Not tested there: automation of the parameters.
 - Two tracks in Live do not carry clips. With the plugin on the volca's audio track and one MIDI track that takes its MIDI, browsing and the audition work, but on that MIDI track a clip is silent with Monitor In,
   and with Auto it plays while the plugin's CCs no longer arrive. A sidechain offers no hardware inputs. External Instrument could save a track, but Lite does not have it: untested.
-- **The Octave CC of the volca keys does not move notes that come in over MIDI** (measured 2026-12-23: C#4 stays 277 Hz at 32', 16', 8' and 4', also with a new note, while Cutoff on the same route works).
-  It counts for the volca's own keys and sequencer. Owners say the same of the bass (elektronauts.com, "Changing octaves for external instrument (Volca Bass)"); not measured here.
-  So the octave of a preset is not heard in the audition or in a song. The plugin does not make up for it yet.
+- **The Octave CC does not move notes that come in over MIDI**, on both volcas (measured 2026-12-23: C#4 stays 277 Hz on the keys at 32', 16', 8' and 4'; A3 stays 220 Hz on the bass at 1 to 6). It does count for the
+  volca's own keys and sequencer. So the plugin moves the notes itself (`core/NoteShift.h`): the song, the user's keys and the audition alike, and it still sends the CC. 8' and 3 are as written, chosen by the
+  user; there is no switch for it. A note ends at the pitch it began, also after a change of octave or in bypass.
+- Over MIDI both volcas sound as written. The keys go from A0 (21) to A6 (93), measured with an A in each octave; beyond that they fold back by octaves. The bass went down to A-1 (9) and up to at least A6.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware
@@ -81,7 +82,7 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - Both volcas transmit nothing: turning a knob on the hardware is invisible to the plugin. The last CC or the last hand movement wins.
 - CC and notes are only taken with "MIDI RX Short Message" on.
 - No program change, no SysEx, no patch dump.
-- volca keys: 3 voices. volca bass: one note at a time; it sounded an octave below the written note on the one that was measured.
+- volca keys: 3 voices. volca bass: one note at a time.
 
 ## CC, from Korg's text files (revision 0.01, 2013-06-23)
 

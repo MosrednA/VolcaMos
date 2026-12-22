@@ -4,6 +4,7 @@
 
 #include "core/Audition.h"
 #include "core/Dice.h"
+#include "core/NoteShift.h"
 #include "core/Sender.h"
 
 /** One control of one volca as the host sees it. */
@@ -120,6 +121,8 @@ private:
     bool travel (std::vector<volca::Patch>& from, std::vector<volca::Patch>& to);
     template <typename Emit>
     void adoptTarget (Emit&&);
+    /** Puts the notes of the track in the register of the sound. */
+    void moveNotes (juce::MidiBuffer&, int semitones);
 
     std::array<std::vector<Parameter*>, volca::numSynths> list;
     mutable juce::CriticalSection soundLock;
@@ -138,6 +141,8 @@ private:
     // Audio thread
     volca::Sender sender;
     std::vector<int> busy;
+    juce::MidiBuffer moved;
+    volca::NoteShift trackNotes, auditionNotes;
     volca::Synth target = volca::Synth::keys;
     int targetChannel = 0;
 

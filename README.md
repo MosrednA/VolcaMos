@@ -89,7 +89,7 @@ Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you bu
 
 A volca sends nothing back: a knob you turn on the synth is invisible to the plugin, and stays until the plugin sends that control again. **Send all** does so at once.
 
-**Octave** on a volca counts for its own keys and sequencer, not for notes that come in over MIDI. Play those higher or lower instead.
+**Octave** on a volca counts for its own keys and sequencer, not for notes that come in over MIDI. So VolcaMos moves those notes itself: 8' on the keys and 3 on the bass play them as written, and each step is an octave. A note that is already down stays where it is.
 
 | Key | |
 | --- | --- |
