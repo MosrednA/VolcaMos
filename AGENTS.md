@@ -57,6 +57,10 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - **Permanent**: plugin code `Vmos`, manufacturer `MsrA`, bundle id `com.mosredna.volcamos`, the parameter ids (`keys.cutoff`), their order and the order of the choices. Append, never insert.
 - A test REAPER with a new settings folder adds the user's own VST3 folder to its path and then tests the *installed* plugin. `reaper_route.py` prevents that and stops when it happens anyway.
 - The C++ runtime is linked in (`CMAKE_MSVC_RUNTIME_LIBRARY`). Without that the plugin needs MSVCP140.dll and does not load on a clean Windows. `package.ps1` refuses such a build.
+- Ableton Live 12.4 (Lite) was tested by hand on 2026-12-23 with both volcas: the effect goes on an empty MIDI track, a second track takes its MIDI ("MIDI From", then "VolcaMos") and sends it out.
+  Notes and CCs both arrive: one held note, recorded from the keys, changed with every sound, and went from -67 dB with Cutoff at 0 to -40 dB at 127. Live's MIDI To channel replaces the
+  plugin's. Its VST3 system folders leave out `%LOCALAPPDATA%\Programs\Common\VST3`, and it hides the plugin window when another track is selected.
+  Not tested there: automation of the parameters, and opening a saved set again.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware

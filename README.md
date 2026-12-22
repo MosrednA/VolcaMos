@@ -60,13 +60,30 @@ The last line copies the plugin to your own VST3 folder, `%LOCALAPPDATA%\Program
 
 ## Set up
 
-VolcaMos sends MIDI out through your DAW, so the DAW must be able to pass a plugin's MIDI on to a hardware output. It was made for and tested in REAPER.
+VolcaMos sends MIDI out through your DAW, so the DAW must be able to pass a plugin's MIDI on to a hardware output. It was made in REAPER and also tested in Ableton Live 12.
 
-1. On the volca, turn on **MIDI RX Short Message**.
-2. Make a track with the hardware MIDI output to the volca, and the audio input it comes back on.
-3. Put VolcaMos on that track, before the plugins that treat the sound.
-4. Choose the volca at the top. A track with "keys" or "bass" in its name chooses for itself.
-5. Set **Ch** to the channel of the volca if the track sends to its original channels. Otherwise the channel of the MIDI output counts. It starts at 2 for the keys and 3 for the bass.
+First, on the volca, turn on **MIDI RX Short Message**.
+
+### REAPER
+
+1. Make a track with the hardware MIDI output to the volca, and the audio input it comes back on.
+2. Put VolcaMos on that track, before the plugins that treat the sound.
+3. Choose the volca at the top. A track with "keys" or "bass" in its name chooses for itself.
+4. Set **Ch** to the channel of the volca if the track sends to its original channels. Otherwise the channel of the MIDI output counts. It starts at 2 for the keys and 3 for the bass.
+
+### Ableton Live
+
+Live passes a plugin's MIDI on through a second track, so each volca takes two MIDI tracks and an audio track. This works in Live Lite too.
+
+1. In Settings, under Plug-Ins, turn on **Use VST3 Plug-In System Folders**. Under Tempo & MIDI, turn on **Track** for the MIDI output your volca is on.
+2. Drop VolcaMos on an empty MIDI track. It needs no instrument. Choose the volca at the top. Your MIDI clips go on this track.
+3. On a second MIDI track, set **MIDI From** to the first track and, in the box below it, to **VolcaMos**. Set **Monitor** to **In**.
+4. Set **MIDI To** of that second track to your MIDI output and the channel of the volca. That channel counts, not the one in VolcaMos.
+5. For the sound, set an audio track to the input the volca comes back on, with **Monitor** on **In**.
+
+Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you built the plugin yourself, choose that folder as the VST3 custom folder.
+
+### In every DAW
 
 A volca sends nothing back: a knob you turn on the synth is invisible to the plugin, and stays until the plugin sends that control again. **Send all** does so at once.
 
