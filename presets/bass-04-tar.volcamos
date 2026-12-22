@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Tar
+note Thick, and in no hurry to reach the next note.
+tags Bass, Dirty, Gliding
+play Slow
+slide 92
+octave 2
+lforate 24
+lfoint 6
+pitch1 64
+pitch2 85
+pitch3 45
+attack 8
+decay 90
+cutoffeg 34
+gate 120
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

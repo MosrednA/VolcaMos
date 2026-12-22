@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Moss Organ
+note Plain and held. It grows slightly out of tune.
+tags Keys, Hollow, Still
+play Chord
+voice Poly
+octave 8'
+detune 34
+portamento 0
+vcoeg 0
+cutoff 58
+vcfeg 0
+lforate 30
+lfopitch 0
+lfocutoff 3
+attack 6
+decay 30
+sustain 127
+delaytime 50
+delayfeedback 0
+hand peak 9:30
+hand lfowave Triangle

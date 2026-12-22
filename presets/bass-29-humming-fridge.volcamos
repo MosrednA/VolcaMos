@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Humming Fridge
+note You notice it when it stops.
+tags Drone, Dark, Still
+play Long note
+slide 30
+octave 2
+lforate 30
+lfoint 0
+pitch1 64
+pitch2 73
+pitch3 0
+attack 30
+decay 90
+cutoffeg 0
+gate 127
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

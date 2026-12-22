@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Crooked Stair
+note Every note trips over the next.
+tags Strange, Pulsing, Hollow
+play Eighths
+slide 20
+octave 2
+lforate 72
+lfoint 18
+pitch1 64
+pitch2 76
+pitch3 0
+attack 0
+decay 46
+cutoffeg 40
+gate 70
+hand cutoff 10:00
+hand peak 11:30
+hand wave1 Saw
+hand wave2 Square
+hand wave3 Square
+hand lfowave Square
+hand lfoamp Off
+hand lfopitch On
+hand lfocutoff Off
+hand sustain On
+hand ampeg On

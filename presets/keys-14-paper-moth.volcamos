@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Paper Moth
+note The filter flutters quietly.
+tags Keys, Soft, Pulsing
+play Chord
+voice Poly
+octave 8'
+detune 16
+portamento 0
+vcoeg 0
+cutoff 42
+vcfeg 14
+lforate 66
+lfopitch 0
+lfocutoff 22
+attack 20
+decay 66
+sustain 88
+delaytime 70
+delayfeedback 30
+hand peak 9:30
+hand lfowave Triangle

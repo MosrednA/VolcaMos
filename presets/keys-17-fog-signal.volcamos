@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Fog Signal
+note A round, distant call. Let the notes touch.
+tags Lead, Voice, Gliding
+play Line
+voice Octave
+octave 16'
+detune 10
+portamento 52
+vcoeg 0
+cutoff 40
+vcfeg 24
+lforate 58
+lfopitch 3
+lfocutoff 0
+attack 24
+decay 70
+sustain 98
+delaytime 96
+delayfeedback 48
+hand peak 9:30
+hand lfowave Triangle

@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Rubber Mallet
+note A soft hit on something hollow.
+tags Pluck, Dark, Still
+play Line
+slide 10
+octave 2
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 73
+pitch3 54
+attack 0
+decay 26
+cutoffeg 48
+gate 50
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

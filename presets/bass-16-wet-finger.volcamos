@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Wet Finger
+note A round pop at the start of each note.
+tags Pluck, Voice, Soft
+play Octaves
+slide 20
+octave 4
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 73
+pitch3 0
+attack 6
+decay 30
+cutoffeg 60
+gate 50
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

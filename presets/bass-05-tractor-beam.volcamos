@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Tractor Beam
+note The classic wobble. Rate is the knob to play.
+tags Bass, Wobble, Dirty
+play Slow
+slide 30
+octave 2
+lforate 66
+lfoint 76
+pitch1 64
+pitch2 76
+pitch3 51
+attack 0
+decay 90
+cutoffeg 6
+gate 110
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

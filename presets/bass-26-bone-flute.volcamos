@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Bone Flute
+note Slides up to its notes.
+tags Lead, Hollow, Gliding
+play High line
+slide 88
+octave 3
+lforate 46
+lfoint 10
+pitch1 64
+pitch2 79
+pitch3 0
+attack 18
+decay 72
+cutoffeg 26
+gate 110
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

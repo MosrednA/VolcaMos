@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Owl
+note Two calls from the edge of the field.
+tags Voice, Hollow, Soft
+play High line
+slide 64
+octave 2
+lforate 44
+lfoint 26
+pitch1 64
+pitch2 76
+pitch3 64
+attack 30
+decay 60
+cutoffeg 40
+gate 90
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

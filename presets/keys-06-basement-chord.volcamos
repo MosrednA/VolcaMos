@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Basement Chord
+note The chord is short, the room does the rest.
+tags Stab, Dirty, Echo
+play Stabs
+voice Poly
+octave 8'
+detune 22
+portamento 0
+vcoeg 0
+cutoff 36
+vcfeg 56
+lforate 40
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 44
+sustain 0
+delaytime 72
+delayfeedback 72
+hand peak 9:30
+hand lfowave Triangle

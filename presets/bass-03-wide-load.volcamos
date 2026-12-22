@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Wide Load
+note The oscillators lean apart and beat slowly.
+tags Bass, Warm, Slow
+play Slow
+slide 40
+octave 2
+lforate 30
+lfoint 0
+pitch1 64
+pitch2 79
+pitch3 48
+attack 2
+decay 84
+cutoffeg 24
+gate 110
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

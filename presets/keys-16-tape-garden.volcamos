@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Tape Garden
+note Drifts in pitch like a tired tape.
+tags Keys, Warm, Echo
+play Two chords
+voice Poly
+octave 8'
+detune 20
+portamento 0
+vcoeg 0
+cutoff 46
+vcfeg 26
+lforate 26
+lfopitch 7
+lfocutoff 4
+attack 14
+decay 72
+sustain 70
+delaytime 94
+delayfeedback 52
+hand peak 9:30
+hand lfowave Triangle

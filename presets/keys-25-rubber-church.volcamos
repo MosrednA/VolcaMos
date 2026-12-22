@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Rubber Church
+note An organ with a cold.
+tags Keys, Hollow, Voice
+play Two chords
+voice Poly
+octave 8'
+detune 18
+portamento 0
+vcoeg 0
+cutoff 36
+vcfeg 42
+lforate 48
+lfopitch 2
+lfocutoff 10
+attack 8
+decay 60
+sustain 80
+delaytime 64
+delayfeedback 34
+hand peak 11:30
+hand lfowave Triangle

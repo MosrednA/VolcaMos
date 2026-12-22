@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Bog Wobble
+note A slow wobble in the mud. Change Rate to taste.
+tags Bass, Wobble, Dark
+play Long note
+voice Unison
+octave 32'
+detune 20
+portamento 10
+vcoeg 0
+cutoff 26
+vcfeg 8
+lforate 62
+lfopitch 0
+lfocutoff 60
+attack 4
+decay 70
+sustain 120
+delaytime 40
+delayfeedback 0
+hand peak 11:30
+hand lfowave Triangle

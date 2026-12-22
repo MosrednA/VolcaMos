@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Swamp Phone
+note Every drop bends on its way down.
+tags Pluck, Strange, Echo
+play Few notes
+voice Poly
+octave 8'
+detune 12
+portamento 0
+vcoeg 12
+cutoff 30
+vcfeg 52
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 50
+sustain 0
+delaytime 82
+delayfeedback 66
+hand peak 11:30
+hand lfowave Triangle

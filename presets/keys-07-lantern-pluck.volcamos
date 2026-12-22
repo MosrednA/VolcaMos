@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Lantern Pluck
+note Round drops with a second row behind them.
+tags Pluck, Warm, Echo
+play Arpeggio
+voice Poly
+octave 8'
+detune 10
+portamento 0
+vcoeg 0
+cutoff 32
+vcfeg 58
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 46
+sustain 0
+delaytime 58
+delayfeedback 54
+hand peak 9:30
+hand lfowave Triangle

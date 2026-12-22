@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Slow Weather
+note One cloud takes about ten seconds to pass.
+tags Pad, Slow, Dark
+play Two chords
+voice Poly
+octave 8'
+detune 30
+portamento 0
+vcoeg 0
+cutoff 34
+vcfeg 10
+lforate 6
+lfopitch 0
+lfocutoff 44
+attack 74
+decay 98
+sustain 116
+delaytime 104
+delayfeedback 48
+hand peak 9:30
+hand lfowave Triangle

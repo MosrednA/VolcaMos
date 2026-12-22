@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Glow Worm
+note Small and close, sliding between the notes.
+tags Lead, Soft, Gliding
+play Line
+voice Unison
+octave 8'
+detune 8
+portamento 44
+vcoeg 0
+cutoff 34
+vcfeg 26
+lforate 60
+lfopitch 3
+lfocutoff 0
+attack 14
+decay 60
+sustain 90
+delaytime 70
+delayfeedback 36
+hand peak 11:30
+hand lfowave Triangle

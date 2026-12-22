@@ -1,0 +1,104 @@
+# VolcaMos
+
+VST3 plugin (Windows x64, JUCE, C++20) that controls a Korg volca keys and a volca bass from REAPER over MIDI CC, and lets you browse presets and hear
+each one on the real synth at once. By MosrednA. Interface text is English. What belongs to the maker's own computer and studio is in `AGENTS.local.md`, which is not in git; read it when it is there.
+
+Status: 2026-12-22, version 0.1. The route is proven: a volca keys follows the plugin from REAPER. Everything below is built and tested without the hardware. **The 80 own
+sounds were designed from the parameters**, not by ear; expect corrections. 242 patches by other people come from VolcaShare with exact values.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `core/` | Plain C++, no JUCE. `Volca` (the controls and hand controls of both synths), `Patch` (preset text), `Sender` (paces the CCs), `Audition` (the patterns), `Dice`. |
+| `presets/*.volcamos` | Factory sounds, embedded in file name order: that order is the order in the browser. Grouped by hand position, so a long walk with arrow down needs nothing turned. |
+| `tools/found.py`, `tools/found.txt` | Patches other people share: links, tags and a pattern in git, the patches themselves only in `Documents/VolcaMos/Found`, because nobody states a licence. `docs/sources.md` says what was searched. |
+| `plugin/Processor`, `plugin/Library` | The JUCE side. The library (own, found and user sounds, favourites, hand positions, window size) is shared by all instances in a process and lives in `Documents/VolcaMos`. |
+| `plugin/ui/` | `Panel` (window), `Browser`, `Controls`, `Print` (the picture of a sound), `Theme`. |
+| `plugin/tools/snapshot.cpp` | Pictures of the window without a host. |
+| `tools/reaper_route.py` | The host test: renders in a REAPER of its own and reads the MIDI behind the plugin. |
+| `tools/install.ps1` | Installs, also while a DAW has the plugin loaded, and compares the files. |
+
+## Build, check, install
+
+```powershell
+cmake -S . -B build -A x64 -DPLUGINVAL_EXECUTABLE=C:/path/to/pluginval.exe
+cmake --build build --config Release -- -m:6 -v:m
+ctest --test-dir build -C Release -j 4 --output-on-failure
+python tools/reaper_route.py
+python tools/found.py
+build\plugin\Release\VolcaMos_snapshot.exe renders\x.png --synth bass --preset "Sick Whale"
+tools\install.ps1
+```
+
+Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` needs `mostools`, which is not public. With `VOLCAMOS_FOUND` set to the Found folder, the core tests read all of it too. Run `install.ps1` in the visible terminal; an agent shell can have a redirected AppData.
+
+## How it behaves, and why
+
+- Choosing a sound, undo, opening the project, play start and "Send all" send **every** control, because a knob turned by hand is invisible. Turning a knob or automation sends only what changed.
+- One CC every 2 ms (half the cable), never within 1 ms of a note in the same block. A whole sound takes 30 ms; the audition waits for it.
+- A CC from the track (a MIDI item) is passed on and not answered. It wins until the plugin's own knob moves.
+- Expression is the level: presets, dice and undo of a preset choice leave it alone.
+- The audition runs only while the host stands still, and stops for the song, for the user's own keys, for another synth or channel, for bypass and when the window closes. Closing the window waits up to
+  0.1 s for the audio thread to send the note-offs. It can only sound with the window open, so removing the plugin passes through the same way.
+- The dice change only what goes over MIDI and build on how the synth stands now. Recipes in `core/Dice.cpp` keep high registers and open filters out: no shrill leads.
+- A hand control is yellow as long as the plugin does not know that the synth stands that way; "Done" tells it. "Hands off" in the browser shows the sounds that need nothing turned.
+- The user makes, edits, renames and deletes only their own sounds. A name that belongs to an own or found sound is refused, so a name always means one sound. After Delete the sound stays loaded and can
+  be saved again. Every old file goes to the Recycle Bin.
+- The picture is different for each synth and shows every setting (a test holds that), without jumps while a knob turns: no random numbers from a hash. The pictures must tell sounds apart;
+  `--prints 48x34` of the snapshot tool draws them all on one sheet. Median distance to the most similar one went from 4.8 to 12.1 (keys) and 2.2 to 10.2 (bass), of 255.
+  Rejected: thin strands of snow or lava, and even stripes under a flat rim ("slierten").
+- A found sound names its maker in the list and keeps it when it is varied or saved. The user cannot delete it from the plugin; `found.py` writes the folder anew.
+- A new instance takes the volca from the track name ("bass" or "keys") until the user chooses.
+
+## Rules that cost something to learn
+
+- **Permanent**: plugin code `Vmos`, manufacturer `MsrA`, bundle id `com.mosredna.volcamos`, the parameter ids (`keys.cutoff`), their order and the order of the choices. Append, never insert.
+- A test REAPER with a new settings folder adds the user's own VST3 folder to its path and then tests the *installed* plugin. `reaper_route.py` prevents that and stops when it happens anyway.
+- A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
+
+## Open, to be found out on the hardware
+
+- Whether the bass's pitch knobs follow the table below on a real synth, by ear.
+- Whether overlapping MIDI notes slide on the bass, and whether Gate Time does anything for MIDI notes. The patterns play one note at a time.
+- Whether the CCs sent while a project opens arrive before REAPER has its MIDI outputs open. Play start sends them again.
+
+## Hardware and routing
+
+- In REAPER the plugin sits on the synth's own track, before the plugins that treat its sound. The track has the MIDI item, the hardware MIDI output (with the channel) and the armed, monitored
+  audio input. The plugin outputs MIDI to the track and passes audio through; it does not open the MIDI port itself.
+- Both volcas transmit nothing: turning a knob on the hardware is invisible to the plugin. The last CC or the last hand movement wins.
+- CC and notes are only taken with "MIDI RX Short Message" on.
+- No program change, no SysEx, no patch dump.
+- volca keys: 3 voices. volca bass: one note at a time; it sounded an octave below the written note on the one that was measured.
+
+## CC, from Korg's text files (revision 0.01, 2013-06-23)
+
+Source: https://www.korg.com/us/support/download/manual/0/138/2739/ (keys) and https://www.korg.com/us/support/download/manual/0/140/2737/ (bass).
+The bass chart also exists as a PDF of 2015 that was not read.
+
+| CC | volca keys | volca bass |
+| --- | --- | --- |
+| 5 | Portamento | Slide Time |
+| 11 | Expression | Expression |
+| 40 | Voice: 0-12 Poly, 13-37 Unison, 38-62 Octave, 63-87 Fifth, 88-112 Unison Ring, 113-127 Poly Ring | Octave: 0-21, 22-43, 44-65, 66-87, 88-109, 110-127 = 1 to 6 |
+| 41 | Octave: 0-21 32', 22-43 16', 44-65 8', 66-87 4', 88-109 2', 110-127 1' | LFO Rate |
+| 42 | Detune | LFO Int |
+| 43 | VCO EG Int | VCO Pitch 1 |
+| 44 | Cutoff | VCO Pitch 2 |
+| 45 | VCF EG Int | VCO Pitch 3 |
+| 46 | LFO Rate | EG Attack |
+| 47 | LFO Pitch Int | EG Decay/Release |
+| 48 | LFO Cutoff Int | Cutoff EG Int |
+| 49 | EG Attack | Gate Time |
+| 50 | EG Decay/Release | |
+| 51 | EG Sustain | |
+| 52 | Delay Time | |
+| 53 | Delay Feedback | |
+
+Only by hand (owner's manuals): on both Peak and the LFO wave (keys: saw, triangle, square; bass: triangle, square); on the bass also Cutoff, the wave of each VCO (saw, square), what the LFO
+moves (amp, pitch, cutoff), muting a VCO, Sustain on/off and Amp EG on/off; on the keys also LFO trigger sync and tempo delay. A preset stores where they belong and shows it; it never pretends to set them. Left out of the plugin: the bass's VCO groups (assumed one
+group).
+VCO Pitch on the bass detunes it: presets that leave the unison must be meant that way, and there is one click back to in tune.
+**57 to 70 is all in tune**; from there 2 cents a step up to 110 (80 cents), then to a semitone at 115 and whole semitones to an octave at 126, and the same downwards (127 minus the value). From
+VolcaShare's source, not measured here (`bass::semitones`). Detuning by a few steps from 64 does nothing: the first version of 35 own bass sounds had that mistake.

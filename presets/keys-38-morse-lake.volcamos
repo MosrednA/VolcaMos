@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Morse Lake
+note The LFO chops the chord, the echo blurs it.
+tags Pulsing, Echo, Dark
+play Chord
+voice Poly
+octave 8'
+detune 16
+portamento 0
+vcoeg 0
+cutoff 30
+vcfeg 0
+lforate 74
+lfopitch 0
+lfocutoff 58
+attack 6
+decay 70
+sustain 120
+delaytime 66
+delayfeedback 50
+hand peak 10:30
+hand lfowave Square

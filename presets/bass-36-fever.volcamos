@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Fever
+note The pitch shivers and will not settle.
+tags Drone, Strange, Wobble
+play Long note
+slide 40
+octave 2
+lforate 92
+lfoint 9
+pitch1 64
+pitch2 88
+pitch3 36
+attack 36
+decay 96
+cutoffeg 14
+gate 127
+hand cutoff 10:00
+hand peak 11:30
+hand wave1 Saw
+hand wave2 Square
+hand wave3 Square
+hand lfowave Square
+hand lfoamp Off
+hand lfopitch On
+hand lfocutoff Off
+hand sustain On
+hand ampeg On

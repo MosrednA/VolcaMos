@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Sick Whale
+note Moans. It means well.
+tags Voice, Strange, Gliding
+play Slow
+slide 110
+octave 1
+lforate 22
+lfoint 12
+pitch1 64
+pitch2 98
+pitch3 33
+attack 40
+decay 100
+cutoffeg 20
+gate 127
+hand cutoff 10:00
+hand peak 11:30
+hand wave1 Saw
+hand wave2 Square
+hand wave3 Square
+hand lfowave Square
+hand lfoamp Off
+hand lfopitch On
+hand lfocutoff Off
+hand sustain On
+hand ampeg On

@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Helicopter Pond
+note Volume and filter chop together.
+tags Effect, Pulsing, Dark
+play Long note
+slide 20
+octave 2
+lforate 84
+lfoint 96
+pitch1 64
+pitch2 79
+pitch3 48
+attack 10
+decay 90
+cutoffeg 0
+gate 127
+hand cutoff 10:30
+hand peak 12:30
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp On
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

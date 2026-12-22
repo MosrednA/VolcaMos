@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Dripping Pipe
+note The oscillators hardly agree with each other.
+tags Pluck, Metallic, Strange
+play Hits
+slide 10
+octave 4
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 116
+pitch3 11
+attack 0
+decay 32
+cutoffeg 84
+gate 40
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

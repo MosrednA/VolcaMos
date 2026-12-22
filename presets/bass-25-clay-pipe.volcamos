@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Clay Pipe
+note A blown tone, not a bright one.
+tags Lead, Hollow, Soft
+play High line
+slide 46
+octave 3
+lforate 52
+lfoint 8
+pitch1 64
+pitch2 73
+pitch3 64
+attack 26
+decay 66
+cutoffeg 18
+gate 100
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

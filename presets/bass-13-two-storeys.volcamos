@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Two Storeys
+note One oscillator lives an octave down.
+tags Bass, Warm, Still
+play Line
+slide 20
+octave 3
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 76
+pitch3 0
+attack 0
+decay 60
+cutoffeg 36
+gate 90
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

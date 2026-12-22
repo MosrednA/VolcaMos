@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Wooden Leg
+note Squares: hollow, dry and steady.
+tags Bass, Hollow, Still
+play Line
+slide 16
+octave 3
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 64
+pitch3 64
+attack 0
+decay 54
+cutoffeg 26
+gate 80
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

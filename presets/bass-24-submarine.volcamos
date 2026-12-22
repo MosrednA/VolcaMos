@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Submarine
+note Deep and round, with a slow drift.
+tags Bass, Hollow, Dark
+play Slow
+slide 50
+octave 2
+lforate 14
+lfoint 20
+pitch1 64
+pitch2 76
+pitch3 51
+attack 6
+decay 86
+cutoffeg 6
+gate 110
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

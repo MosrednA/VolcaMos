@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Under the Ice
+note Almost only the lowest octave.
+tags Bass, Dark, Still
+play Low line
+voice Octave
+octave 32'
+detune 8
+portamento 10
+vcoeg 0
+cutoff 24
+vcfeg 20
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 2
+decay 58
+sustain 90
+delaytime 40
+delayfeedback 0
+hand peak 9:30
+hand lfowave Triangle

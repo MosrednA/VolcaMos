@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Rusted Swing
+note Iron that creaks as it moves.
+tags Metallic, Strange, Slow
+play Long note
+voice Unison Ring
+octave 16'
+detune 58
+portamento 20
+vcoeg 0
+cutoff 38
+vcfeg 14
+lforate 12
+lfopitch 4
+lfocutoff 36
+attack 30
+decay 92
+sustain 104
+delaytime 80
+delayfeedback 40
+hand peak 10:30
+hand lfowave Triangle

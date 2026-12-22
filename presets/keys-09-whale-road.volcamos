@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Whale Road
+note Glides from call to call under water.
+tags Drone, Voice, Gliding
+play Line
+voice Fifth
+octave 16'
+detune 24
+portamento 78
+vcoeg 0
+cutoff 34
+vcfeg 18
+lforate 18
+lfopitch 4
+lfocutoff 16
+attack 56
+decay 92
+sustain 104
+delaytime 110
+delayfeedback 58
+hand peak 9:30
+hand lfowave Triangle

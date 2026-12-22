@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Loom
+note Hold one key and it weaves.
+tags Bass, Pulsing, Dirty
+play Long note
+voice Octave
+octave 16'
+detune 14
+portamento 0
+vcoeg 0
+cutoff 28
+vcfeg 0
+lforate 82
+lfopitch 0
+lfocutoff 54
+attack 0
+decay 60
+sustain 127
+delaytime 48
+delayfeedback 30
+hand peak 10:30
+hand lfowave Square

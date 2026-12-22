@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Night Shift
+note Dull sixteenths for the background.
+tags Bass, Dark, Pulsing
+play Sixteenths
+slide 12
+octave 1
+lforate 24
+lfoint 46
+pitch1 64
+pitch2 82
+pitch3 45
+attack 0
+decay 52
+cutoffeg 22
+gate 50
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

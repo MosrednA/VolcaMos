@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Undertow
+note Comes from below and goes back there.
+tags Drone, Dark, Slow
+play Long note
+slide 60
+octave 2
+lforate 12
+lfoint 48
+pitch1 64
+pitch2 82
+pitch3 0
+attack 66
+decay 108
+cutoffeg 20
+gate 127
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

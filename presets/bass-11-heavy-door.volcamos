@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Heavy Door
+note Slams, then a rest you can feel.
+tags Stab, Dark, Dirty
+play Hits
+slide 10
+octave 1
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 88
+pitch3 36
+attack 0
+decay 46
+cutoffeg 80
+gate 70
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

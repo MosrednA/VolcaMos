@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Lost Radio
+note The pitch swims. It never quite finds the station.
+tags Effect, Strange, Gliding
+play Line
+voice Fifth
+octave 8'
+detune 40
+portamento 60
+vcoeg 0
+cutoff 42
+vcfeg 10
+lforate 34
+lfopitch 18
+lfocutoff 26
+attack 20
+decay 80
+sustain 100
+delaytime 112
+delayfeedback 72
+hand peak 11:30
+hand lfowave Triangle

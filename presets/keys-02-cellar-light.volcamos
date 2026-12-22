@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Cellar Light
+note A soft, low glow with nothing moving in it.
+tags Pad, Warm, Still
+play Two chords
+voice Poly
+octave 16'
+detune 18
+portamento 0
+vcoeg 0
+cutoff 50
+vcfeg 12
+lforate 20
+lfopitch 0
+lfocutoff 0
+attack 48
+decay 84
+sustain 110
+delaytime 60
+delayfeedback 0
+hand peak 9:30
+hand lfowave Triangle

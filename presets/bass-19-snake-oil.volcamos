@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Snake Oil
+note Slippery, with a sharp tongue.
+tags Bass, Gliding, Dirty
+play Sixteenths
+slide 80
+octave 2
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 79
+pitch3 51
+attack 0
+decay 54
+cutoffeg 104
+gate 80
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

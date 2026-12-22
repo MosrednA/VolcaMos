@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Sleeping Dog
+note Breathes in, breathes out.
+tags Pad, Warm, Slow
+play Two chords
+voice Poly
+octave 16'
+detune 20
+portamento 0
+vcoeg 0
+cutoff 32
+vcfeg 14
+lforate 16
+lfopitch 0
+lfocutoff 34
+attack 50
+decay 86
+sustain 108
+delaytime 60
+delayfeedback 16
+hand peak 9:30
+hand lfowave Triangle

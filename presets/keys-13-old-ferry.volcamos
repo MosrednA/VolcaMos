@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Old Ferry
+note The engine beats against itself.
+tags Bass, Slow, Dirty
+play Low line
+voice Unison
+octave 32'
+detune 42
+portamento 24
+vcoeg 0
+cutoff 44
+vcfeg 16
+lforate 14
+lfopitch 0
+lfocutoff 22
+attack 10
+decay 70
+sustain 110
+delaytime 44
+delayfeedback 0
+hand peak 9:30
+hand lfowave Triangle

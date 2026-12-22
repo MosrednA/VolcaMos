@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Low Tide
+note The plain one: three saws in tune, a little filter.
+tags Bass, Warm, Still
+play Line
+slide 24
+octave 3
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 64
+pitch3 64
+attack 0
+decay 60
+cutoffeg 30
+gate 90
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

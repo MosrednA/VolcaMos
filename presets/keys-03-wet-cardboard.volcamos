@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Wet Cardboard
+note Dull little chords, played with felt gloves.
+tags Keys, Dark, Soft
+play Stabs
+voice Poly
+octave 8'
+detune 12
+portamento 0
+vcoeg 0
+cutoff 30
+vcfeg 38
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 3
+decay 48
+sustain 24
+delaytime 40
+delayfeedback 12
+hand peak 9:30
+hand lfowave Triangle

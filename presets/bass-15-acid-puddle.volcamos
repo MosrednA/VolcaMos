@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Acid Puddle
+note Turn CUTOFF by hand while it runs.
+tags Bass, Pluck, Dirty
+play Sixteenths
+slide 36
+octave 2
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 64
+pitch3 64
+attack 0
+decay 38
+cutoffeg 88
+gate 60
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

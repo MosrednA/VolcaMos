@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Two Rooms
+note The echo answers off the beat.
+tags Stab, Warm, Echo
+play Stabs
+voice Poly
+octave 16'
+detune 18
+portamento 0
+vcoeg 0
+cutoff 44
+vcfeg 40
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 40
+sustain 10
+delaytime 92
+delayfeedback 60
+hand peak 9:30
+hand lfowave Triangle

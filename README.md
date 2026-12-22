@@ -1,0 +1,108 @@
+![VolcaMos: a snow mountain by the sea for the volca keys, a volcano for the volca bass](docs/banner.png)
+
+# VolcaMos
+
+**Browse your Korg volca keys and volca bass like a software synth.** Press arrow down and the next sound is on the real hardware, playing.
+
+A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is that memory: it sends a whole sound over MIDI in an instant, plays you a short pattern with it, and shows what is left to turn by hand.
+
+![Walking through the sounds of both volcas](docs/browse.gif)
+
+## What it does
+
+- **80 sounds** to begin with, 40 for each volca, with tags, search and favourites. They were designed from the parameters rather than by ear, so treat them as starting points.
+- **242 more by other owners**, if you want them: one command reads patches shared on [VolcaShare](https://www.volcashare.com). Every sound names its maker. [How that works](#more-sounds)
+- **Listen while you browse.** A pattern that suits the sound plays once or in a loop while the song stands still. While the song plays, you hear its own notes change colour.
+- **Roll** the dice for a new sound, or **Vary** the one you have. Undo takes everything back.
+- **Make your own.** Start empty or from any sound, then save it with a name, a note, a pattern and tags.
+- **Automate everything.** Each control that takes MIDI is a host parameter. The project remembers the sound and sends it again when it opens and when the song starts.
+- **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned.
+
+## The picture is the sound
+
+Every sound draws its own landscape, and every setting has a place in it. Turn a knob and the land moves.
+
+![Eight sounds and their pictures](docs/pictures.png)
+
+| | volca keys | volca bass |
+| --- | --- | --- |
+| **Slopes** | envelope | envelope; a wide crater when the amp EG is off |
+| **Snow, lava** | how far the filter is open | how far the filter is open |
+| **Night or day** | dark or bright | dark or bright |
+| **Red horizon** | peak | peak |
+| **Height of the sun** | octave | octave |
+| **Mist** | portamento | slide |
+| **Colour out of line** | detune | detune |
+| **LFO** | waves on the sea (pitch), wind (cutoff) | smoke that sways (pitch), puffs (amp), glows (cutoff) |
+| **And** | a summit for each note of the voicing, ridges behind for echoes | a band in the rock for each VCO, cut as its wave; trees as tall as the gate |
+
+## Install
+
+There is no download yet; you build it yourself. You need Windows, Visual Studio with C++, and CMake 3.24 or newer. JUCE and Catch2 are fetched.
+
+```powershell
+git clone https://github.com/MosrednA/VolcaMos.git
+cd VolcaMos
+cmake -S . -B build -A x64
+cmake --build build --config Release
+.\tools\install.ps1
+```
+
+The last line copies the plugin to your own VST3 folder, `%LOCALAPPDATA%\Programs\Common\VST3`. Let your DAW scan for new plugins after that. If a long path stops the build, clone into a short folder such as `C:\src`.
+
+## Set up
+
+VolcaMos sends MIDI out through your DAW, so the DAW must be able to pass a plugin's MIDI on to a hardware output. It was made for and tested in REAPER.
+
+1. On the volca, turn on **MIDI RX Short Message**.
+2. Make a track with the hardware MIDI output to the volca, and the audio input it comes back on.
+3. Put VolcaMos on that track, before the plugins that treat the sound.
+4. Choose the volca at the top. A track with "keys" or "bass" in its name chooses for itself.
+5. Set **Ch** to the channel of the volca if the track sends to its original channels. Otherwise the channel of the MIDI output counts. It starts at 2 for the keys and 3 for the bass.
+
+A volca sends nothing back: a knob you turn on the synth is invisible to the plugin, and stays until the plugin sends that control again. **Send all** does so at once.
+
+| Key | |
+| --- | --- |
+| Up, Down | the next sound |
+| Enter | hear it again |
+| R, V | roll, vary |
+| N, S | new sound, save |
+| Ctrl+Z, Ctrl+Y | undo, redo |
+
+## More sounds
+
+```powershell
+python tools/found.py
+```
+
+This reads 242 shared patches, 144 for the keys and 98 for the bass, from VolcaShare into `Documents\VolcaMos\Found`. Nobody states a licence for them, so this repository has only the links. In the list, right-click a sound to open its maker's page. [Sources](docs/sources.md)
+
+Thank you to everyone who shares patches there.
+
+## Your sounds are text
+
+They are in `Documents\VolcaMos\Presets`, one small file each, easy to share or edit. A few lines of one:
+
+```
+volcamos 1
+synth bass
+name Mole
+note Deep, blind and friendly.
+tags Bass, Dark, Still
+play Slow
+octave 1
+cutoffeg 8
+hand cutoff 11:00
+hand wave1 Saw
+```
+
+## For developers
+
+`core/` is plain C++20 without JUCE: the controls of both synths, the preset format, the pacing of the MIDI messages, the patterns and the dice. `plugin/` is the JUCE side. `ctest --test-dir build -C Release` runs the tests. [AGENTS.md](AGENTS.md) has the full map, the CC tables and the reasons behind the behaviour.
+
+## Licence
+
+VolcaMos is free software under the [AGPLv3](LICENSE). The fonts Dela Gothic One and Barlow are under the SIL Open Font License, see [plugin/fonts](plugin/fonts). It is made with [JUCE](https://juce.com). VST is a trademark of Steinberg.
+
+volca is a trademark of Korg. This project is not made, supported or approved by Korg.

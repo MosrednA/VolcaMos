@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Tin Harp
+note Dry and quick, for fast patterns.
+tags Pluck, Hollow, Still
+play Arpeggio
+voice Poly
+octave 4'
+detune 8
+portamento 0
+vcoeg 0
+cutoff 42
+vcfeg 36
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 34
+sustain 0
+delaytime 30
+delayfeedback 8
+hand peak 9:30
+hand lfowave Triangle

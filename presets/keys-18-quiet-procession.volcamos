@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Quiet Procession
+note Every key brings its own fifth. Play one or two notes.
+tags Pad, Hollow, Dark
+play Two chords
+voice Fifth
+octave 16'
+detune 14
+portamento 16
+vcoeg 0
+cutoff 36
+vcfeg 16
+lforate 14
+lfopitch 0
+lfocutoff 12
+attack 58
+decay 94
+sustain 110
+delaytime 90
+delayfeedback 38
+hand peak 9:30
+hand lfowave Triangle

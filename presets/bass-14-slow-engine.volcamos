@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Slow Engine
+note Idles as long as you hold it.
+tags Bass, Pulsing, Dirty
+play Long note
+slide 20
+octave 1
+lforate 74
+lfoint 58
+pitch1 64
+pitch2 94
+pitch3 39
+attack 4
+decay 90
+cutoffeg 0
+gate 127
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Throat of Stone
+note The peak sings a slow vowel over one low note.
+tags Drone, Voice, Dark
+play Long note
+voice Unison
+octave 16'
+detune 12
+portamento 40
+vcoeg 0
+cutoff 26
+vcfeg 10
+lforate 10
+lfopitch 0
+lfocutoff 52
+attack 36
+decay 80
+sustain 127
+delaytime 60
+delayfeedback 18
+hand peak 11:30
+hand lfowave Triangle

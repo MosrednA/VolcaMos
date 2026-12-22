@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Hull
+note An octave below, slowly turning.
+tags Drone, Dark, Slow
+play Long note
+slide 70
+octave 1
+lforate 8
+lfoint 36
+pitch1 64
+pitch2 79
+pitch3 0
+attack 50
+decay 104
+cutoffeg 10
+gate 127
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

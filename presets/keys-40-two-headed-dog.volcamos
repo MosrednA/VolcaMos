@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Two-Headed Dog
+note Jumps between two notes. Pitch Int sets how far.
+tags Strange, Voice, Pulsing
+play Long note
+voice Unison
+octave 16'
+detune 10
+portamento 6
+vcoeg 0
+cutoff 40
+vcfeg 14
+lforate 70
+lfopitch 40
+lfocutoff 10
+attack 10
+decay 70
+sustain 110
+delaytime 90
+delayfeedback 46
+hand peak 10:30
+hand lfowave Square

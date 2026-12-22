@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Hollow Log
+note Short knocks, two octaves of them.
+tags Pluck, Hollow, Dark
+play Octaves
+slide 10
+octave 2
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 73
+pitch3 0
+attack 0
+decay 28
+cutoffeg 44
+gate 50
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

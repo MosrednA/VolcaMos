@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Black Reef
+note The chord rolls over uneven ground.
+tags Pad, Dark, Wobble
+play Two chords
+voice Poly
+octave 16'
+detune 32
+portamento 0
+vcoeg 0
+cutoff 28
+vcfeg 20
+lforate 42
+lfopitch 0
+lfocutoff 40
+attack 40
+decay 90
+sustain 110
+delaytime 86
+delayfeedback 40
+hand peak 11:30
+hand lfowave Triangle

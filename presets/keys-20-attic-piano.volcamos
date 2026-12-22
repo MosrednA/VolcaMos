@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Attic Piano
+note Strike and leave it ringing.
+tags Keys, Dark, Hollow
+play Stabs
+voice Poly
+octave 8'
+detune 26
+portamento 0
+vcoeg 0
+cutoff 34
+vcfeg 48
+lforate 30
+lfopitch 1
+lfocutoff 0
+attack 0
+decay 74
+sustain 0
+delaytime 24
+delayfeedback 20
+hand peak 9:30
+hand lfowave Triangle

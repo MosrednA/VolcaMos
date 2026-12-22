@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Frog
+note Croaks. Decay sets the size of the frog.
+tags Pluck, Strange, Voice
+play Hits
+slide 30
+octave 2
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 64
+pitch3 0
+attack 5
+decay 44
+cutoffeg 118
+gate 60
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

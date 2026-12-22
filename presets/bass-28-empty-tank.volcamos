@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Empty Tank
+note Knock on it and wait.
+tags Drone, Hollow, Slow
+play Long note
+slide 60
+octave 1
+lforate 10
+lfoint 50
+pitch1 64
+pitch2 85
+pitch3 42
+attack 40
+decay 110
+cutoffeg 12
+gate 127
+hand cutoff 10:00
+hand peak 9:30
+hand wave1 Square
+hand wave2 Square
+hand wave3 Square
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

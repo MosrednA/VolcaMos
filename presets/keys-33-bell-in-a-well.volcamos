@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Bell in a Well
+note Ring modulation, low enough to stay dark.
+tags Metallic, Pluck, Echo
+play Few notes
+voice Poly Ring
+octave 16'
+detune 22
+portamento 0
+vcoeg 0
+cutoff 40
+vcfeg 30
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 76
+sustain 0
+delaytime 100
+delayfeedback 62
+hand peak 10:30
+hand lfowave Triangle

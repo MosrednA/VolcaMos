@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Hollow Tooth
+note Short, empty and a bit rude.
+tags Stab, Hollow, Dark
+play Stabs
+voice Octave
+octave 8'
+detune 6
+portamento 0
+vcoeg 0
+cutoff 28
+vcfeg 60
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 32
+sustain 0
+delaytime 36
+delayfeedback 28
+hand peak 11:30
+hand lfowave Triangle

@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Machine Hall
+note Something large is running next door.
+tags Drone, Metallic, Dark
+play Long note
+voice Unison Ring
+octave 32'
+detune 76
+portamento 0
+vcoeg 0
+cutoff 44
+vcfeg 0
+lforate 20
+lfopitch 0
+lfocutoff 30
+attack 60
+decay 96
+sustain 127
+delaytime 30
+delayfeedback 66
+hand peak 10:30
+hand lfowave Triangle

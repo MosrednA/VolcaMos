@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Rope Bridge
+note Even eighths that swell a little.
+tags Bass, Warm, Pulsing
+play Eighths
+slide 16
+octave 3
+lforate 48
+lfoint 24
+pitch1 64
+pitch2 76
+pitch3 51
+attack 0
+decay 52
+cutoffeg 36
+gate 80
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

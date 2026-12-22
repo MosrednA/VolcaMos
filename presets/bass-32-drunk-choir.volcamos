@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Drunk Choir
+note They all know the song, roughly.
+tags Voice, Strange, Slow
+play High line
+slide 70
+octave 2
+lforate 34
+lfoint 7
+pitch1 64
+pitch2 91
+pitch3 39
+attack 30
+decay 80
+cutoffeg 24
+gate 110
+hand cutoff 10:00
+hand peak 11:30
+hand wave1 Saw
+hand wave2 Square
+hand wave3 Square
+hand lfowave Square
+hand lfoamp Off
+hand lfopitch On
+hand lfocutoff Off
+hand sustain On
+hand ampeg On

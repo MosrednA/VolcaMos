@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Ghost Ferry
+note A sung line with a second singer who is not there.
+tags Voice, Strange, Gliding
+play Line
+voice Unison Ring
+octave 8'
+detune 14
+portamento 66
+vcoeg 0
+cutoff 32
+vcfeg 22
+lforate 56
+lfopitch 5
+lfocutoff 8
+attack 34
+decay 80
+sustain 100
+delaytime 104
+delayfeedback 58
+hand peak 10:30
+hand lfowave Triangle

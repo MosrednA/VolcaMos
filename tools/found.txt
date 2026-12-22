@@ -1,0 +1,245 @@
+# The patches other people share that VolcaMos can use, and what it adds to them: tags and a pattern to hear them with.
+# Only links: nobody states a licence for the patches themselves. `python tools/found.py` reads them into Documents/VolcaMos/Found.
+# synth | page on https://www.volcashare.com | tags | pattern | another name, when the maker's is too long for the list
+keys | /user/andyreyes/keys/patch/dark-massive-cyberpunk-drone | Drone, Dark, Dirty, Echo | Long note
+keys | /user/hotlava69/keys/patch/showroom-dummies-lead-kraftwerk | Lead, Soft, Echo | Line
+keys | /user/hotlava69/keys/patch/on-the-dl | Bass, Metallic, Wobble | Low line
+keys | /keys/patch/699a74d543fbfc0004076fb4 | Keys, Soft, Still | Chord
+keys | /user/mindlesstransferal/keys/patch/semi-generative | Effect, Wobble, Echo | Long note
+keys | /keys/patch/698bf2122c329c00046a9a77 | Stab, Dirty, Still | Stabs
+keys | /user/blackmatteline/keys/patch/bad-ass-bass | Bass, Dark, Gliding, Echo | Low line
+keys | /keys/patch/69544a902e58bd000aa4583c | Effect, Metallic, Strange, Echo | Few notes
+keys | /keys/patch/693b11584c2682000997ed72 | Pad, Dark, Wobble, Echo | Two chords
+keys | /keys/patch/693765daf5a4c40007d91207 | Effect, Voice, Strange | Few notes
+keys | /user/jajcrob/keys/patch/mess-with-cutoff-int-for-ethereal-goodness | Pad, Strange, Wobble | Chord | Ethereal Goodness
+keys | /user/jajcrob/keys/patch/pumpy-bass | Bass, Dark, Echo | Low line
+keys | /user/kaiharate/keys/patch/plucky-pad | Pluck, Pad, Soft | Arpeggio
+keys | /keys/patch/6a61e65f7ba438000ed12826 | Bass, Dark, Still | Low line
+keys | /keys/patch/6a51e5d4faf3c2000e8bb1d2 | Pad, Soft, Slow | Long note
+keys | /keys/patch/6a514b2e815c4f000514b6e2 | Pluck, Echo | Line
+keys | /keys/patch/69b9dbbb30c134000ac9d3f9 | Pluck, Strange, Pulsing | Chord
+keys | /keys/patch/69aeba0b17a69f0004e7cfe8 | Pluck, Still | Arpeggio
+keys | /user/dlowe/keys/patch/haunted-spaceship | Drone, Dark, Slow, Echo | Long note
+keys | /user/dlowe/keys/patch/everybodylovesbladerunner | Lead, Warm, Slow, Echo | Line
+keys | /user/mzsoli/keys/patch/popcorn | Pluck, Soft | Line
+keys | /user/klaus_kombinat/keys/patch/klaus-kombinat-project-2 | Pad, Dark, Wobble, Echo | Chord
+keys | /user/klaus_kombinat/keys/patch/klaus-kombinat-project-1 | Stab, Dark | Stabs
+keys | /keys/patch/6a0233406739e900059cdca2 | Bass, Dark, Warm | Low line
+keys | /keys/patch/6acfe3bce7da27000e85025a | Stab, Dark, Echo | Stabs
+keys | /user/mindlesstransferal/keys/patch/polyring-arp | Pluck, Metallic, Echo | Arpeggio
+keys | /user/veronica111/keys/patch/warbling-bass | Bass, Dark, Gliding | Low line
+keys | /user/gettris/keys/patch/outside-bass | Bass, Warm, Echo | Low line
+keys | /user/veronica111/keys/patch/slumber | Pad, Slow, Echo | Long note
+keys | /user/pyrsmk/keys/patch/blade-runner-strings | Pad, Slow, Echo | Two chords
+keys | /user/uponasleepingmemory/keys/patch/stay | Pad, Soft, Slow, Echo | Two chords
+keys | /user/moehighness/keys/patch/pluck-to-space | Pluck, Dark | Chord
+keys | /keys/patch/65ca4269ea530d000436e43c | Bass, Warm | Low line
+keys | /user/stuck_in_a_rock/keys/patch/chimes | Pluck, Hollow, Gliding | Few notes
+keys | /user/uponasleepingmemory/keys/patch/in-the-bassment | Bass, Pluck, Dark | Low line
+keys | /user/stuck_in_a_rock/keys/patch/alien-keys | Pad, Strange, Slow | Long note
+keys | /user/moehighness/keys/patch/container-wobble-hall | Pad, Strange, Wobble | Chord
+keys | /keys/patch/66229947ffe8400004374be7 | Keys, Soft, Echo | Arpeggio
+keys | /keys/patch/65fe45ea128046000475d568 | Keys, Soft, Wobble | Chord
+keys | /keys/patch/65fca7f632061900045dc0a2 | Pad, Slow, Echo | Two chords
+keys | /user/pyrsmk/keys/patch/blade-runner-ish | Lead, Dirty, Slow, Echo | Line
+keys | /user/bob_segers_mullet/keys/patch/piano | Keys, Dark | Line
+keys | /user/bob_segers_mullet/keys/patch/system-processing | Drone, Strange, Echo | Long note
+keys | /user/bob_segers_mullet/keys/patch/e-c-c-o | Lead, Dark, Gliding, Echo | Line
+keys | /user/bob_segers_mullet/keys/patch/anthem | Lead, Dirty, Echo | Line
+keys | /user/bob_segers_mullet/keys/patch/ufo-ring-1 | Effect, Strange, Echo | Few notes
+keys | /keys/patch/64b82b444da2a800048ba47c | Drone, Dark, Slow, Echo | Long note
+keys | /keys/patch/64c625898af770000417b203 | Lead, Metallic, Echo | Line
+keys | /keys/patch/64d63a622dfaa0000487a7f2 | Bass, Dirty, Echo | Stabs
+keys | /user/thisisnotmyjob/keys/patch/fullbass | Bass, Dirty | Low line
+keys | /keys/patch/647612613305870004b4b51c | Pad, Slow, Still | Long note
+keys | /keys/patch/649c0cc42bd2390004f45e26 | Effect, Voice, Strange | Few notes
+keys | /user/thisisnotmyjob/keys/patch/acid-bass-high-flute | Bass, Dirty, Strange | Stabs
+keys | /user/thisisnotmyjob/keys/patch/basso-che-cosa-c-e | Bass, Dirty, Gliding | Low line
+keys | /user/thisisnotmyjob/keys/patch/multipurpose-sweet-keys | Keys, Warm | Arpeggio
+keys | /user/thisisnotmyjob/keys/patch/drumlike-basslike | Bass, Dark, Echo | Low line
+keys | /keys/patch/63f68bf0592ae10004693874 | Bass, Pluck, Dirty | Low line
+keys | /user/logmann/keys/patch/sci-fi-whales | Drone, Voice, Strange, Echo | Long note
+keys | /keys/patch/637a8590e3591f000adb3cac | Bass, Strange, Wobble | Low line
+keys | /user/thekanehall/keys/patch/pulsing-gritty-bass | Bass, Dirty, Pulsing, Echo | Low line
+keys | /keys/patch/633d7eacfabc3a0007857546 | Pad, Soft, Echo | Line
+keys | /keys/patch/6356a34f43aecf00064d0549 | Pad, Slow, Echo | Long note
+keys | /keys/patch/637ac792e3591f000adb3cae | Effect, Voice, Dirty | Few notes
+keys | /keys/patch/63318edb7d0323000eca5527 | Pluck, Metallic, Dirty, Echo | Arpeggio
+keys | /keys/patch/62e411d0de82f8000772ae72 | Pad, Slow, Echo | Line
+keys | /user/disyman/keys/patch/detuned-creepy-poly-ring-pad | Pad, Dark, Strange, Echo | Long note
+keys | /user/isosphere/keys/patch/bass-y-thing | Bass, Dark, Pulsing | Low line
+keys | /user/sdk/keys/patch/dystopian-guitar | Lead, Dark, Strange, Echo | Line
+keys | /user/sdk/keys/patch/bass-type-sound | Bass, Dark, Echo | Low line
+keys | /user/nymphaliss/keys/patch/cool-sound | Stab, Metallic, Echo | Few notes
+keys | /user/hotlava69/keys/patch/club-gong-bass | Bass, Metallic, Gliding | Low line
+keys | /keys/patch/61df93144c20db000710a4ca | Pad, Dark, Gliding | Long note
+keys | /user/analogapocalypse80s/keys/patch/synthwave-bass | Bass, Pluck, Warm | Low line
+keys | /user/caplex/keys/patch/808-cowbell | Pluck, Metallic, Still | Few notes
+keys | /user/niccodubs/keys/patch/heal-your-pocket-monsters | Keys, Metallic, Wobble | Arpeggio
+keys | /user/martinbolton/keys/patch/whaa-with-the-cutoff | Pad, Voice, Slow, Echo | Long note
+keys | /user/marvavontheo/keys/patch/tunnel-arp | Pluck, Wobble, Echo | Arpeggio
+keys | /user/reyn/keys/patch/basic-muted-lead | Lead, Dark, Echo | Line
+keys | /keys/patch/60c22b245dde5700076301d7 | Drone, Dark, Slow, Echo | Long note
+keys | /user/step5en/keys/patch/knight-rider-theme-main-sequence | Pluck, Dark, Still | Low line
+keys | /user/thomcar/keys/patch/the-shining | Bass, Dark, Slow | Long note
+keys | /keys/patch/605c6d9f57ee660009ec51e9 | Bass, Warm, Echo | Low line
+keys | /user/siervod/keys/patch/shiny-synth-valencia-light | Keys, Metallic, Echo | Few notes
+keys | /user/opus/keys/patch/trouble-lead | Lead, Dirty, Gliding, Wobble | Line
+keys | /user/pietrowsky/keys/patch/gritty-casino | Stab, Dirty, Echo | Stabs
+keys | /keys/patch/602db3c1b43c3a0007e0e015 | Lead, Strange, Gliding, Echo | Line
+keys | /user/pietrowsky/keys/patch/wavy | Effect, Strange, Wobble | Long note
+keys | /user/nomonamo/keys/patch/didgeridoo | Drone, Wobble, Echo | Long note
+keys | /user/wildgreenyonder/keys/patch/first-bass | Bass, Dark | Low line
+keys | /user/phantomship/keys/patch/dystopic-yawn | Pad, Voice, Dark, Slow | Long note
+keys | /user/ieyasubklyn/keys/patch/whip-whap | Effect, Dirty, Strange | Few notes
+keys | /user/jon_medina/keys/patch/progressive-house-pluck | Pluck, Dark, Soft | Arpeggio
+keys | /user/franco/keys/patch/boy-harsher-prophet-keys | Keys, Dark, Echo | Two chords
+keys | /user/spaceorochi/keys/patch/whale-song | Effect, Voice, Slow, Echo | Long note
+keys | /user/jeffrey/keys/patch/i-miss-my-spouse | Effect, Metallic, Wobble | Few notes
+keys | /user/hotlava69/keys/patch/future-timpani | Effect, Dark, Strange | Few notes
+keys | /user/hotlava69/keys/patch/synthetic-tom-drum | Effect, Dark, Still | Few notes
+keys | /user/hotlava69/keys/patch/flute | Lead, Soft, Hollow | Line
+keys | /keys/patch/5eeafbbdb8bcfb0012b781cf | Drone, Dirty, Echo | Long note
+keys | /user/threedaymonk/keys/patch/ominous-forest | Pad, Dark, Slow, Echo | Two chords
+keys | /user/steven_h/keys/patch/corey-hart | Pluck, Warm, Echo | Line
+keys | /user/mcfrsvn/keys/patch/glow-keys-4-outrun-road-04 | Keys, Metallic, Echo | Arpeggio
+keys | /keys/patch/5e945ecb954e4500076aa67c | Keys, Dirty, Echo | Line
+keys | /user/mcfrsvn/keys/patch/dawn-keys-2-outrun-road-32 | Pad, Soft, Slow, Echo | Two chords
+keys | /keys/patch/5e725a2327381b000a6dd6b9 | Bass, Warm, Gliding | Low line
+keys | /user/volcadeez/keys/patch/counterchrist-contrabassoon | Effect, Metallic, Strange, Wobble | Long note
+keys | /user/hotlava69/keys/patch/dive-bass-skee-mask-dial-274-style | Bass, Strange, Gliding | Low line
+keys | /user/volcadeez/keys/patch/thiccboi | Bass, Dirty, Echo | Low line
+keys | /user/treysh/keys/patch/spookykeys | Keys, Dark, Strange, Echo | Chord
+keys | /keys/patch/6a7721ac396a8c000eff825b | Pad, Slow, Wobble | Chord
+keys | /user/lmusick/keys/patch/broadcast-bass | Bass, Dirty, Echo | Low line
+keys | /keys/patch/6a57369c4b6c3c00054d9d47 | Pluck, Metallic, Soft | Arpeggio
+keys | /keys/patch/6a52360efaf3c200058bb1d2 | Bass, Dark, Metallic | Low line
+keys | /keys/patch/6a48c87c5f06b7000e9c31c0 | Pad, Wobble, Echo | Long note
+keys | /user/aktivatorsoft/keys/patch/juicy-bass-001 | Bass, Dark, Pluck | Low line
+keys | /keys/patch/69ba2cf530c134000ac9d3fa | Bass, Metallic, Wobble | Low line
+keys | /user/jajcrob/keys/patch/talkin-shit-on-a-pretty-sunset | Lead, Voice, Dirty, Echo | Line
+keys | /keys/patch/6986ad8d94759100049eba0e | Bass, Dark, Wobble | Long note
+keys | /keys/patch/6983bd2393154b0008c30f61 | Lead, Slow, Gliding, Echo | Line
+keys | /user/gettris/keys/patch/rippling-ripples | Pluck, Metallic | Arpeggio
+keys | /user/gettris/keys/patch/nighter-twotone | Lead, Dark, Gliding, Echo | Line
+keys | /user/gettris/keys/patch/forward-light-bass | Bass, Wobble | Low line
+keys | /user/veronica111/keys/patch/the-real-thing | Bass, Dirty, Gliding, Wobble | Low line
+keys | /user/crypt_dweller/keys/patch/bhuyyuyy | Bass, Dirty, Wobble, Echo | Low line
+keys | /user/crypt_dweller/keys/patch/slow-bass-womp | Bass, Slow, Wobble | Long note
+keys | /keys/patch/65fb89a67e23d5000462a81f | Bass, Dirty, Echo | Low line
+keys | /user/prosa/keys/patch/doublebass-custom | Bass, Warm | Low line
+keys | /user/almaguermarcelo/keys/patch/lo-fi | Pad, Dark, Slow, Echo | Two chords
+keys | /keys/patch/64ee9b0d49c69f00045eae4f | Bass, Strange, Wobble | Low line
+keys | /keys/patch/647cb0c989f0e30008703dd4 | Pad, Metallic, Soft, Echo | Few notes
+keys | /user/milspec/keys/patch/night-call-low-part | Bass, Dirty | Low line
+keys | /keys/patch/62ca34250fc171000e49f852 | Drone, Voice, Wobble | Long note
+keys | /user/darkritual/keys/patch/criminal-lead-shallow-grave | Lead, Gliding, Dirty | Line
+keys | /user/darkritual/keys/patch/bass-base-shallow-grave | Bass, Dark, Still | Low line
+keys | /user/smnprn/keys/patch/shining-star-verse | Keys, Dark, Still | Two chords
+keys | /keys/patch/61df2b33129ad3000884f4da | Bass, Metallic, Pluck | Low line
+keys | /keys/patch/61c22b471cd4f60013258dc8 | Bass, Dark, Metallic, Echo | Low line
+keys | /keys/patch/608d303232ded30007f32c40 | Effect, Metallic, Pluck | Few notes
+keys | /keys/patch/601848e9267b2400089939c4 | Keys, Dirty, Echo | Arpeggio
+keys | /user/marvavontheo/keys/patch/forever-dist-pad | Keys, Dirty, Wobble | Two chords
+keys | /user/marvavontheo/keys/patch/days-lead-1 | Lead, Metallic, Gliding | Line
+keys | /user/ericwood225/keys/patch/plinky-delay | Pluck, Echo | Arpeggio
+keys | /user/sethcrosenberg/keys/patch/d-a-minor-sequence-one | Keys, Wobble, Echo | Arpeggio
+keys | /keys/patch/5e5d5e25483507000754df3f | Pluck, Echo | Arpeggio
+bass | /user/andyreyes/patch/ebm-bassline-with-reverb | Bass, Dark | Eighths
+bass | /user/andyreyes/patch/distorsion-bass-lead-no-extra-fx | Bass, Dirty | Line
+bass | /user/andyreyes/patch/helicopter-sound-emulation | Effect, Pulsing | Long note
+bass | /patch/69bd226f9be636000967818e | Bass, Wobble | Line
+bass | /patch/6830899aea8b8d0004a28bcd | Bass, Strange, Wobble | Slow
+bass | /user/80jay/patch/industrial-drone-bass | Drone, Bass, Dark | Long note
+bass | /patch/6ac05109ffb0cd00051fcf42 | Drone, Strange | Long note
+bass | /user/muwa/patch/the-chemical-brothers-we-ve-got-to-try | Bass, Dirty, Wobble | Line
+bass | /user/jm/patch/detroit | Stab, Strange, Wobble | Hits
+bass | /user/thevolcanaut/patch/nora-en-pure-emerald-skies-extended-mix | Bass, Dirty | Sixteenths | Emerald Skies
+bass | /user/foggy/patch/gong1 | Effect, Metallic, Strange | Long note
+bass | /patch/677c204a96145600097ec869 | Bass, Pulsing | Slow
+bass | /user/thevolcanaut/patch/da-funk-daft-punk | Bass, Dirty | Sixteenths
+bass | /user/mwiemarc/patch/drone-bass | Drone, Bass, Pulsing | Long note
+bass | /user/deadsenshi/patch/mr-fingers-can-you-feel-it-bass | Bass, Warm | Line | Can You Feel It
+bass | /user/bpdoud/patch/rasp-bass | Bass, Dirty, Wobble | Slow
+bass | /user/argon/patch/tb-303 | Bass, Dirty | Sixteenths
+bass | /user/mecatron/patch/kick | Effect, Dark | Hits
+bass | /user/mecatron/patch/house-chords | Stab, Warm | Hits
+bass | /user/reyn/patch/basic-muted-deep-bass | Bass, Dark, Soft | Line
+bass | /user/mines/patch/woow | Bass, Voice, Slow | Slow
+bass | /user/hotlava69/patch/emotinium-pad | Pad, Soft, Wobble | Long note
+bass | /user/personavolca/patch/outercore | Bass, Wobble | Slow
+bass | /user/deveets/patch/espooky | Drone, Strange, Wobble | Long note
+bass | /user/revengeday/patch/broken-gameboy | Effect, Strange, Wobble | Slow
+bass | /user/hotlava69/patch/flute | Lead, Soft, Hollow | High line
+bass | /user/jakesy/patch/80s-robot | Effect, Voice, Strange | Slow
+bass | /user/jakesy/patch/mothership | Drone, Strange, Slow | Long note
+bass | /user/jakesy/patch/strangers-things | Pluck, Warm | Octaves
+bass | /user/hotlava69/patch/nuclear-radiation-drone | Drone, Hollow, Wobble | Long note
+bass | /user/juliansz/patch/water-drops-ambient | Pluck, Strange | Sixteenths
+bass | /user/marvavontheo/patch/mvt-ray-bass-1 | Bass, Dirty, Wobble | Slow
+bass | /patch/5ec1223086efda0008392b25 | Bass, Dirty, Pulsing | Slow
+bass | /user/peter-empson/patch/ducking-bass | Bass, Dirty | Line
+bass | /user/mcfrsvn/patch/ducking-pulse-bass | Bass, Pulsing | Slow
+bass | /user/mcfrsvn/patch/bounce-bass-lfo-4-outrun-road-04 | Bass, Pulsing | Slow
+bass | /user/mcfrsvn/patch/pulse-bass-2-outrun-road-32 | Bass, Warm, Pulsing | Long note
+bass | /user/til0011/patch/acid-patch-2 | Bass, Dirty, Wobble | Sixteenths
+bass | /user/til0011/patch/acid-house-bass | Bass, Dirty, Slow | Slow
+bass | /user/til0011/patch/pawg-phat-awesome-wicked-grimy-bass | Bass, Dirty, Hollow | Line | Phat Awesome Wicked Grimy
+bass | /user/tessa/patch/fat-bass | Bass, Dirty, Wobble | Line
+bass | /user/zeroelectronica/patch/acid-squelchy-bass | Bass, Dirty | Sixteenths
+bass | /user/hotlava69/patch/deep-acid-techno-loop | Bass, Dirty, Wobble | Slow
+bass | /patch/5b1a89840c98c2000a74f906 | Bass, Warm | Line
+bass | /user/hotlava69/patch/fawning-vocal-tones | Lead, Voice, Soft | Line
+bass | /user/hotlava69/patch/sub-bass | Bass, Dark, Still | Line
+bass | /user/virusmoto/patch/noize-machine | Effect, Dirty, Strange | Long note
+bass | /user/virusmoto/patch/helicopter-240 | Effect, Pulsing | Long note
+bass | /user/korben/patch/double-bassish | Bass, Warm, Soft | Line
+bass | /user/hotlava69/patch/heckno-2-techno | Bass, Pulsing, Wobble | Slow
+bass | /user/josie/patch/rave-in-3d | Bass, Dirty | Octaves
+bass | /user/archibald/patch/dub-chord-stab | Stab, Dark | Hits
+bass | /user/kieranmaher/patch/bassingalong | Bass, Slow, Wobble | Slow
+bass | /user/kieranmaher/patch/onetwo | Bass, Pluck | Eighths
+bass | /user/hotlava69/patch/number-one-slot | Bass, Slow | Slow
+bass | /user/dmt30/patch/stab | Stab, Warm | Hits
+bass | /user/dmt30/patch/perc-bass | Bass, Pluck, Hollow | Eighths
+bass | /user/hotlava69/patch/vacation-patch-1 | Bass, Dirty | Line
+bass | /user/hotlava69/patch/chewbacca-drone-2016 | Drone, Voice, Strange | Long note
+bass | /user/hotlava69/patch/soft-square-house-stab | Stab, Soft, Hollow | Hits
+bass | /user/skydave/patch/liveset1_stranger_things_midi2_bass | Bass, Warm, Slow | Slow
+bass | /user/skydave/patch/liveset1_pay_phone_midi2 | Bass, Warm | Line
+bass | /user/nzerounian/patch/long-loud-bass | Bass, Dirty, Slow | Slow
+bass | /patch/6702632670d8bb0008c0e4f4 | Bass, Dirty, Wobble | Slow
+bass | /patch/66e470d386f358000a599eec | Drone, Hollow, Wobble | Long note
+bass | /user/ajsoundbytes/patch/ava-bass | Bass, Dark, Wobble | Slow
+bass | /user/breadbin/patch/bass-pipe | Bass, Dirty, Wobble | Line
+bass | /user/breadbin/patch/blip-key | Pluck, Dirty, Slow | Octaves
+bass | /patch/63483723e11cf70007c3c5a3 | Bass, Dirty | Line
+bass | /user/unnzer/patch/soft-high-mid-pluck | Pluck, Hollow | Octaves
+bass | /user/unnzer/patch/short-chill-bass | Bass, Dark, Soft | Line
+bass | /user/unnzer/patch/power-bass | Bass, Dirty | Line
+bass | /user/mrp8397/patch/scifi-synth | Lead, Strange, Hollow | Line
+bass | /patch/61f1683fc5df3a0007cdae42 | Bass, Pluck, Dirty | Eighths
+bass | /user/argon/patch/steppin | Bass, Hollow, Wobble | Eighths
+bass | /patch/610b0ea07a3d810007e91bad | Bass, Strange | Line
+bass | /patch/60d13f71c154cd0013e26561 | Bass, Strange, Pulsing | Slow
+bass | /patch/5e9c7cd08bd59f00073169e8 | Bass, Dark, Pulsing | Long note
+bass | /user/teofin/patch/theo-bass-1 | Bass, Dirty, Still | Line
+bass | /patch/5e670c379495a70008a32dd0 | Bass, Dirty, Strange | Slow
+bass | /patch/5dd5a5535d8b91000a4a277d | Bass, Dirty | Sixteenths
+bass | /patch/5dd26fcb31a47e0008ce3909 | Bass, Warm | Line
+bass | /patch/5da34f92651fc900074a7bcd | Bass, Dirty, Hollow | Sixteenths
+bass | /patch/5d38bb95fb310a000707d25f | Bass, Dark, Warm | Line
+bass | /patch/5d38b79dfb310a000707d25e | Bass, Strange | Line
+bass | /patch/5cefb447ba51490008f14492 | Pluck, Dirty, Strange | Octaves
+bass | /patch/5c4a13b0cfdc800014315887 | Pad, Dirty, Slow | Long note
+bass | /user/poomasta69/patch/chunk-boiz | Bass, Pulsing | Slow
+bass | /user/jcnerio/patch/morning-walk | Pad, Soft, Pulsing | Long note
+bass | /user/sklrtle/patch/underground-blood-monster | Effect, Dirty, Strange | Long note
+bass | /user/anniesthesia/patch/wobble-1 | Bass, Slow, Wobble | Slow
+bass | /user/ruxii/patch/pure-bass | Bass, Dark, Still | Line
+bass | /user/ruxii/patch/whua-dub-bass | Bass, Voice, Slow | Slow
+bass | /user/ruxii/patch/dubstep-bass | Bass, Slow, Wobble | Slow
+bass | /user/ruxii/patch/super-bass-polly | Bass, Dirty, Slow | Slow
+bass | /user/josie/patch/lil-bass | Bass, Strange, Wobble | Line
+bass | /patch/588a2dc6735d4d0004d3f8b6 | Bass, Hollow, Warm | Line
+bass | /patch/586a60c49d6d560004d474e4 | Bass, Dirty, Strange | Line

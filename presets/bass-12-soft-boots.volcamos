@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Soft Boots
+note Walks without a click.
+tags Bass, Soft, Still
+play Octaves
+slide 14
+octave 3
+lforate 22
+lfoint 34
+pitch1 64
+pitch2 73
+pitch3 0
+attack 30
+decay 40
+cutoffeg 4
+gate 60
+hand cutoff 11:00
+hand peak 10:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain On
+hand ampeg On

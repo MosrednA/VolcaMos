@@ -1,0 +1,28 @@
+volcamos 1
+synth bass
+name Zipper
+note The filter falls all the way, fast.
+tags Effect, Strange, Dirty
+play Hits
+slide 10
+octave 1
+lforate 40
+lfoint 0
+pitch1 64
+pitch2 88
+pitch3 39
+attack 0
+decay 22
+cutoffeg 127
+gate 40
+hand cutoff 9:00
+hand peak 1:00
+hand wave1 Saw
+hand wave2 Saw
+hand wave3 Saw
+hand lfowave Triangle
+hand lfoamp Off
+hand lfopitch Off
+hand lfocutoff On
+hand sustain Off
+hand ampeg On

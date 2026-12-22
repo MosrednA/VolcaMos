@@ -1,0 +1,23 @@
+volcamos 1
+synth keys
+name Knuckle Bass
+note A short knock with a tone in it.
+tags Bass, Pluck, Dark
+play Low line
+voice Octave
+octave 16'
+detune 10
+portamento 0
+vcoeg 0
+cutoff 22
+vcfeg 74
+lforate 30
+lfopitch 0
+lfocutoff 0
+attack 0
+decay 36
+sustain 0
+delaytime 30
+delayfeedback 0
+hand peak 9:30
+hand lfowave Triangle
