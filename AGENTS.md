@@ -17,6 +17,7 @@ sounds were designed from the parameters**, not by ear; expect corrections. 242 
 | `plugin/ui/` | `Panel` (window), `Browser`, `Controls`, `Print` (the picture of a sound), `Theme`. |
 | `plugin/tools/snapshot.cpp` | Pictures of the window without a host. |
 | `tools/reaper_route.py` | The host test: renders in a REAPER of its own and reads the MIDI behind the plugin. |
+| `tools/package.ps1` | Makes the zip for a GitHub release from the Release build. |
 | `tools/install.ps1` | Installs, also while a DAW has the plugin loaded, and compares the files. |
 
 ## Build, check, install
@@ -55,6 +56,7 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 
 - **Permanent**: plugin code `Vmos`, manufacturer `MsrA`, bundle id `com.mosredna.volcamos`, the parameter ids (`keys.cutoff`), their order and the order of the choices. Append, never insert.
 - A test REAPER with a new settings folder adds the user's own VST3 folder to its path and then tests the *installed* plugin. `reaper_route.py` prevents that and stops when it happens anyway.
+- The C++ runtime is linked in (`CMAKE_MSVC_RUNTIME_LIBRARY`). Without that the plugin needs MSVCP140.dll and does not load on a clean Windows. `package.ps1` refuses such a build.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware

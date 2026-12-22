@@ -38,7 +38,15 @@ Every sound draws its own landscape, and every setting has a place in it. Turn a
 
 ## Install
 
-There is no download yet; you build it yourself. You need Windows, Visual Studio with C++, and CMake 3.24 or newer. JUCE and Catch2 are fetched.
+1. Download the zip from the [latest release](https://github.com/MosrednA/VolcaMos/releases/latest) and unpack it. You need 64-bit Windows 10 or 11.
+2. Copy the folder `VolcaMos.vst3` to `C:\Program Files\Common Files\VST3`.
+3. Let your DAW scan for new plugins.
+
+The plugin is not signed. If Windows holds it back, right-click the zip, choose Properties, tick Unblock, and unpack it again.
+
+### Build it yourself
+
+You need Visual Studio with C++ and CMake 3.24 or newer. JUCE and Catch2 are fetched.
 
 ```powershell
 git clone https://github.com/MosrednA/VolcaMos.git
@@ -76,7 +84,7 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 python tools/found.py
 ```
 
-This reads 242 shared patches, 144 for the keys and 98 for the bass, from VolcaShare into `Documents\VolcaMos\Found`. Nobody states a licence for them, so this repository has only the links. In the list, right-click a sound to open its maker's page. [Sources](docs/sources.md)
+The script is in the download too, and needs [Python](https://www.python.org). It reads 242 shared patches, 144 for the keys and 98 for the bass, from VolcaShare into `Documents\VolcaMos\Found`. Nobody states a licence for them, so this repository has only the links. In the list, right-click a sound to open its maker's page. [Sources](docs/sources.md)
 
 Thank you to everyone who shares patches there.
 
