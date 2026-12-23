@@ -4,9 +4,15 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+/** What the browser narrows the list down by, besides tags. A tag cannot have one of these names. */
+namespace filters
+{
+inline const juce::String handsOff { "Hands off" }, favourites { "Favourites" }, own { "VolcaMos" }, foundOnline { "Found online" }, yours { "Yours" };
+}
+
 /** VolcaMos's own sounds, the ones found online (Documents/VolcaMos/Found, put
     there by tools/found.py) and the user's (Documents/VolcaMos/Presets). Also what belongs to the user and not to a
-    project: favourites, the window's size and how the synths stand right now.
+    project: favourites, their own tags, the window's size and how the synths stand right now.
 
     All instances in a process share one (juce::SharedResourcePointer). */
 class Library
@@ -46,6 +52,22 @@ public:
     bool isFavourite (const volca::Patch& p) const { return favourites.contains (key (p)); }
     void toggleFavourite (const volca::Patch&);
 
+    /** The user's own tags, by name. They are kept apart from the sounds, so that
+        they fit on every sound, also on those that are not the user's. */
+    struct OwnTag { juce::String name; juce::StringArray sounds; };
+    static constexpr int longestTag = 24;
+    const std::vector<OwnTag>& ownTags() const { return tagged; }
+    juce::StringArray ownTagsOf (const volca::Patch&) const;
+    /** The sound's tags and then the user's. */
+    juce::StringArray tagsOf (const volca::Patch&) const;
+    /** Makes a tag, or finds the one with this name; `name` is then as it is kept.
+        Returns why it cannot be, empty when it can. */
+    juce::String addTag (juce::String& name);
+    juce::String renameTag (const juce::String& from, const juce::String& to);
+    void removeTag (const juce::String& name);
+    /** These and no others. Names that are not a tag of the user are left out. */
+    void setOwnTags (const volca::Patch&, const juce::StringArray& names);
+
     double windowScale() const { return scale; }
     void setWindowScale (double);
     /** Whether the tags are open; a new window opens the way the last one was left. */
@@ -75,9 +97,15 @@ private:
     juce::File fileFor (volca::Synth, const juce::String& name) const;
     void readFolder (const juce::File&, Origin);
     void writeSettings();
+    void readTags();
+    void writeTags();
+    juce::String tagProblem (const juce::String& name) const;
+    /** A sound got another name, or none when it is gone. */
+    void moveSound (const juce::String& before, const juce::String& after);
 
     std::vector<Entry> list;
     juce::StringArray favourites;
+    std::vector<OwnTag> tagged;
     std::array<std::array<int, volca::maxHands>, volca::numSynths> hands;
     double scale = 0.0;
     bool tags = false;

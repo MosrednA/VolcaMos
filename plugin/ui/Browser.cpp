@@ -6,7 +6,7 @@ using namespace volca;
 
 namespace
 {
-const juce::String favourites { "Favourites" }, yours { "Yours" }, handsOff { "Hands off" }, own { "VolcaMos" }, foundOnline { "Found online" };
+using namespace filters;
 constexpr int chipHeight = 22, chipGap = 4;
 
 constexpr float chipText = 13.0f;
@@ -28,18 +28,50 @@ void drawStar (juce::Graphics& g, juce::Point<float> centre, bool favourite, boo
     g.setColour (chosen ? ink.deep.withAlpha (favourite ? 1.0f : 0.35f) : favourite ? theme::paper : ink.quiet.withAlpha (0.4f));
     favourite ? g.fillPath (star) : g.strokePath (star, juce::PathStrokeType (1.2f));
 }
-
-juce::String tagsOf (const Patch& p)
-{
-    juce::StringArray tags;
-    for (const auto& t : p.tags)
-        tags.add (juce::String (t));
-    return tags.joinIntoString ("  ");
-}
 } // namespace
 
+TagField::TagField (Host& h) : host (h)
+{
+    setFont (theme::text (15.0f));
+    setIndents (7, 2);
+    setTitle ("Name of the tag");
+    setInputRestrictions (Library::longestTag);
+    onReturnKey = [this] { finish (true, true); };
+    onEscapeKey = [this] { finish (false, true); };
+    onFocusLost = [this] { finish (true, false); };
+}
+
+void TagField::open (const juce::String& text, std::function<juce::String (const juce::String&)> a, std::function<void (bool)> c)
+{
+    accept = std::move (a);
+    closed = std::move (c);
+    setText (text, false);
+    applyColourToAllText (theme::paper);
+    setTextToShowWhenEmpty ("Name of the tag", host.ink().quiet);
+    setVisible (true);
+    toFront (false);
+    grabKeyboardFocus();
+    selectAll();
+}
+
+void TagField::finish (bool keep, bool byKey)
+{
+    if (closed == nullptr) // hiding takes the focus away, which comes here again
+        return;
+    if (keep && getText().trim().isNotEmpty())
+        if (const auto problem = accept (getText().trim()); problem.isNotEmpty())
+        {
+            host.hint ("Not this name", problem);
+            if (byKey)
+                return;
+        }
+    const auto done = std::exchange (closed, nullptr);
+    setVisible (false);
+    done (byKey);
+}
+
 Browser::Browser (Host& h)
-    : host (h), list ("Sounds", this), tagsButton (h, "Tags", "Shows the tags, to narrow the list down to basses, dark sounds, echoes and so on. Key T."), open (h.plugin.library->tagsShown())
+    : host (h), list ("Sounds", this), tagsButton (h, "Tags", "Shows the tags, to narrow the list down to basses, dark sounds, echoes and so on. Key T."), open (h.plugin.library->tagsShown()), field (h)
 {
     tagsButton.onClick = [this] { showTags (! open); };
     tagsButton.setOn (open);
@@ -56,6 +88,7 @@ Browser::Browser (Host& h)
     list.addMouseListener (this, true);
     addAndMakeVisible (search);
     addAndMakeVisible (list);
+    addChildComponent (field);
 }
 
 void Browser::resized()
@@ -70,25 +103,37 @@ void Browser::placeChips()
     chips.clear();
     over = -1;
     int x = 0, y = 44;
-    const auto add = [&] (const juce::String& name, bool special)
+    const auto add = [&] (const juce::String& name, Kind kind)
     {
-        const int w = juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (chipText), name)) + 12;
+        const bool typing = editing && ((kind == Kind::ownTag && *editing == name) || (kind == Kind::newTag && editing->isEmpty()));
+        const int w = typing ? TagField::width : juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (chipText), name)) + 12;
         if (x + w > getWidth())
         {
             x = 0;
             y += chipHeight + chipGap;
         }
-        chips.push_back ({ name, { x, y, w, chipHeight }, 0, special });
+        chips.push_back ({ name, { x, y, w, chipHeight }, kind });
+        if (typing)
+            field.setBounds (chips.back().area);
         x += w + chipGap;
     };
     for (const auto& name : { handsOff, favourites, own, foundOnline, yours })
-        add (name, true);
+        add (name, Kind::filter);
     if (open)
         x = getWidth(); // the tags start on a line of their own
     for (const auto& group : tagGroups())
         for (const auto* tag : group.tags)
             if (open || wanted.contains (tag))
-                add (tag, false);
+                add (tag, Kind::tag);
+    seenTags.clear();
+    for (const auto& tag : host.plugin.library->ownTags())
+    {
+        seenTags.add (tag.name);
+        if (open || wanted.contains (tag.name) || editing == tag.name)
+            add (tag.name, Kind::ownTag);
+    }
+    if (open || editing == juce::String())
+        add ("+ Tag", Kind::newTag);
     y += chipHeight + 8;
     list.setBounds (0, y, getWidth(), getHeight() - y);
 }
@@ -105,16 +150,14 @@ bool Browser::fits (const Library::Entry& e, const juce::String& chip) const
         return e.origin == Library::Origin::found;
     if (chip == handsOff)
         return host.plugin.library->toTurn (e.patch) == 0;
-    return e.patch.hasTag (chip.toStdString());
+    return host.plugin.library->tagsOf (e.patch).contains (chip);
 }
 
 bool Browser::matches (const Library::Entry& e, const juce::StringArray& words) const
 {
     if (e.patch.synth != host.plugin.synth())
         return false;
-    juce::String text = e.name() + " " + e.maker() + " " + juce::String::fromUTF8 (e.patch.note.c_str());
-    for (const auto& tag : e.patch.tags)
-        text << " " << juce::String (tag);
+    const auto text = e.name() + " " + e.maker() + " " + juce::String::fromUTF8 (e.patch.note.c_str()) + " " + host.plugin.library->tagsOf (e.patch).joinIntoString (" ");
     return std::all_of (words.begin(), words.end(), [&] (const juce::String& w) { return text.containsIgnoreCase (w); })
         && std::all_of (wanted.begin(), wanted.end(), [&] (const juce::String& chip) { return fits (e, chip); });
 }
@@ -144,7 +187,20 @@ void Browser::filter()
     repaint();
 }
 
-void Browser::refresh() { filter(); }
+void Browser::refresh()
+{
+    juce::StringArray now;
+    for (const auto& tag : host.plugin.library->ownTags())
+        now.add (tag.name);
+    if (now != seenTags)
+    {
+        for (const auto& tag : seenTags)
+            if (! now.contains (tag)) // also when another window did it
+                wanted.removeString (tag);
+        placeChips();
+    }
+    filter();
+}
 
 void Browser::toggleChip (const juce::String& name)
 {
@@ -205,7 +261,7 @@ bool Browser::keyPressed (const juce::KeyPress& k, juce::Component*)
 void Browser::listBoxItemClicked (int row, const juce::MouseEvent& e)
 {
     if (e.mods.isPopupMenu())
-        return rowMenu (row);
+        return show (soundMenu (row));
     if (e.x > list.getVisibleRowWidth() - 34)
         return host.plugin.library->toggleFavourite (entry (row).patch);
     choose (row);
@@ -227,7 +283,82 @@ void Browser::hintRow (int row)
                                                     : juce::String (turn.size()) + " to set on the synth itself: " + turn.joinIntoString (", ") + ".");
 }
 
-void Browser::rowMenu (int row)
+void Browser::openField (const juce::String& text, std::function<juce::String (const juce::String&)> accept)
+{
+    editing = text;
+    placeChips();
+    filter(); // counts for the new chips
+    field.open (text, std::move (accept), [this] (bool byKey)
+    {
+        editing.reset();
+        placeChips();
+        filter();
+        if (auto* parent = getParentComponent(); parent != nullptr && byKey)
+            parent->grabKeyboardFocus();
+    });
+}
+
+void Browser::newTag (std::optional<Patch> sound)
+{
+    openField ({}, [this, sound] (const juce::String& text)
+    {
+        auto& library = *host.plugin.library;
+        auto name = text;
+        const auto problem = library.addTag (name);
+        if (problem.isEmpty() && sound)
+        {
+            auto names = library.ownTagsOf (*sound);
+            names.addIfNotAlreadyThere (name);
+            library.setOwnTags (*sound, names);
+        }
+        return problem;
+    });
+}
+
+void Browser::renameTag (const juce::String& tag)
+{
+    openField (tag, [this, tag] (const juce::String& text)
+    {
+        const auto problem = host.plugin.library->renameTag (tag, text);
+        if (problem.isEmpty())
+        {
+            if (const int at = wanted.indexOf (tag); at >= 0)
+                wanted.set (at, text);
+            if (onTagRenamed)
+                onTagRenamed (tag, text);
+        }
+        return problem;
+    });
+}
+
+juce::PopupMenu Browser::tagMenu (const juce::String& tag)
+{
+    int sounds = 0;
+    for (const auto& t : host.plugin.library->ownTags())
+        if (t.name == tag)
+            sounds = t.sounds.size();
+    const auto remove = [this, tag] { host.plugin.library->removeTag (tag); };
+    juce::PopupMenu m;
+    m.addSectionHeader (tag);
+    m.addItem ("Rename", [this, tag] { renameTag (tag); });
+    if (sounds == 0)
+        m.addItem ("Delete", remove);
+    else // there is no Recycle Bin for this
+    {
+        juce::PopupMenu sure;
+        sure.addItem ("Yes, take it off " + juce::String (sounds) + (sounds == 1 ? " sound" : " sounds"), remove);
+        m.addSubMenu ("Delete", sure);
+    }
+    return m;
+}
+
+void Browser::show (juce::PopupMenu m)
+{
+    m.setLookAndFeel (&getLookAndFeel());
+    m.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withParentComponent (getTopLevelComponent()));
+}
+
+juce::PopupMenu Browser::soundMenu (int row)
 {
     const auto e = entry (row);
     juce::PopupMenu m;
@@ -235,6 +366,21 @@ void Browser::rowMenu (int row)
     if (const juce::String source (e.patch.source); source.startsWith ("https://"))
         m.addItem ("Open the page of " + e.maker(), [source] { juce::URL (source).launchInDefaultBrowser(); });
     m.addItem (host.plugin.library->isFavourite (e.patch) ? "Remove from favourites" : "Add to favourites", [this, e] { host.plugin.library->toggleFavourite (e.patch); });
+    juce::PopupMenu tags;
+    const auto has = host.plugin.library->ownTagsOf (e.patch);
+    for (const auto& tag : host.plugin.library->ownTags())
+        tags.addItem (tag.name, true, has.contains (tag.name), [this, e, name = tag.name]
+        {
+            auto names = host.plugin.library->ownTagsOf (e.patch);
+            if (names.contains (name))
+                names.removeString (name);
+            else
+                names.add (name);
+            host.plugin.library->setOwnTags (e.patch, names);
+        });
+    tags.addSeparator();
+    tags.addItem ("New tag", [this, e] { newTag (e.patch); });
+    m.addSubMenu ("Your tags", tags);
     if (e.isUser())
     {
         m.addItem ("Edit", [this, e]
@@ -246,8 +392,7 @@ void Browser::rowMenu (int row)
         m.addItem ("Delete (to the Recycle Bin)", [this, e] { if (! host.plugin.library->remove (e)) host.hint ("Not deleted", "Windows did not let go of " + e.file.getFullPathName()); });
         m.addItem ("Show in folder", [e] { e.file.revealToUser(); });
     }
-    m.setLookAndFeel (&getLookAndFeel());
-    m.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withParentComponent (getTopLevelComponent()));
+    return m;
 }
 
 void Browser::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool chosen)
@@ -277,7 +422,7 @@ void Browser::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool c
     g.drawText (maker, r, juce::Justification::topLeft, true);
     r.removeFromLeft (juce::GlyphArrangement::getStringWidth (theme::text (13.5f, theme::Weight::medium), maker) + 10.0f);
     g.setColour (chosen ? ink.deep.withAlpha (0.75f) : ink.quiet);
-    g.drawText (tagsOf (e.patch), r, juce::Justification::topLeft, true);
+    g.drawText (host.plugin.library->tagsOf (e.patch).joinIntoString ("  "), r, juce::Justification::topLeft, true);
 }
 
 void Browser::paint (juce::Graphics& g)
@@ -287,9 +432,14 @@ void Browser::paint (juce::Graphics& g)
     {
         const auto& chip = chips[static_cast<size_t> (i)];
         const auto r = chip.area.toFloat();
-        const bool on = wanted.contains (chip.name), some = chip.count > 0;
-        g.setColour (on ? theme::paper : i == over && some ? ink.plate.brighter (0.12f) : chip.special ? ink.deep : ink.plate);
+        const bool on = wanted.contains (chip.name), some = chip.count > 0 || chip.kind == Kind::newTag;
+        g.setColour (on ? theme::paper : i == over && some ? ink.plate.brighter (0.12f) : chip.kind == Kind::filter ? ink.deep : chip.kind == Kind::newTag ? ink.wall : ink.plate);
         g.fillRoundedRectangle (r, 4.0f);
+        if (chip.kind == Kind::ownTag || chip.kind == Kind::newTag)
+        {
+            g.setColour (ink.quiet.withAlpha (0.55f));
+            g.drawRoundedRectangle (r.reduced (0.5f), 4.0f, 1.0f);
+        }
         g.setColour (on ? ink.deep : theme::paper.withAlpha (some ? 0.95f : 0.35f));
         g.setFont (theme::text (chipText));
         g.drawText (chip.name, r, juce::Justification::centred, false);
@@ -299,7 +449,8 @@ void Browser::paint (juce::Graphics& g)
         g.setColour (ink.quiet);
         g.setFont (theme::text (15.0f, theme::Weight::medium));
         const auto why = wanted.contains (yours) ? "Press New, or change any sound, and Save. It appears here." : wanted.contains (foundOnline) && ! host.plugin.library->hasFound() ? "Run tools/found.py once to fetch the sounds other people share." : wanted.contains (favourites) ? "Click the star of a sound to keep it here."
-                       : wanted.contains (handsOff) ? "No sound fits how the synth stands now. Set the yellow controls and press Done." : "No sound fits. Take a tag off, or search for something else.";
+                       : wanted.contains (handsOff) ? "No sound fits how the synth stands now. Set the yellow controls and press Done."
+                       : wanted.size() == 1 && seenTags.contains (wanted[0]) && search.isEmpty() ? "Right-click a sound and choose Your tags to put this one on it." : "No sound fits. Take a tag off, or search for something else.";
         g.drawFittedText (why, list.getBounds().withHeight (70).reduced (10, 6), juce::Justification::topLeft, 3);
     }
 }
@@ -323,11 +474,25 @@ void Browser::mouseMove (const juce::MouseEvent& event)
     else
     {
         const auto& chip = chips[static_cast<size_t> (now)];
-        host.hint (chip.name, chip.name == handsOff ? juce::String (chip.count) + " sounds need nothing turned on the synth as it stands now."
-                              : chip.name == own ? juce::String (chip.count) + " sounds made for this plugin."
-                              : chip.name == foundOnline ? juce::String (chip.count) + " patches other people share. Right-click one for the page it comes from." : juce::String (chip.count) + " sounds. Choose more tags to narrow it down.");
+        host.hint (chip.kind == Kind::newTag ? juce::String ("New tag") : chip.name, about (chip));
     }
     repaint();
+}
+
+juce::String Browser::about (const Chip& chip) const
+{
+    const juce::String count (chip.count);
+    if (chip.kind == Kind::newTag)
+        return "A tag of your own, for any sound. Right-click a sound to put it on or take it off.";
+    if (chip.kind == Kind::ownTag)
+        return count + (chip.count == 1 ? " sound" : " sounds") + " with this tag of yours. Right-click it to rename or delete it.";
+    if (chip.name == handsOff)
+        return count + " sounds need nothing turned on the synth as it stands now.";
+    if (chip.name == own)
+        return count + " sounds made for this plugin.";
+    if (chip.name == foundOnline)
+        return count + " patches other people share. Right-click one for the page it comes from.";
+    return count + " sounds. Choose more tags to narrow it down.";
 }
 
 void Browser::mouseExit (const juce::MouseEvent&)
@@ -342,5 +507,11 @@ void Browser::mouseDown (const juce::MouseEvent& event)
     const auto e = event.getEventRelativeTo (this);
     for (const auto& chip : chips)
         if (chip.area.contains (e.getPosition()))
+        {
+            if (chip.kind == Kind::newTag)
+                return newTag (std::nullopt);
+            if (chip.kind == Kind::ownTag && e.mods.isPopupMenu())
+                return show (tagMenu (chip.name));
             return toggleChip (juce::String (chip.name)); // a copy: filter() goes over the chips
+        }
 }

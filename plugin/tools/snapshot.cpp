@@ -10,6 +10,8 @@
 //   --done              the synth stands as this sound wants it
 //   --chip Dark         a tag, or Hands off, Favourites, Yours
 //   --tags              opens the tags
+//   --tag name          puts a tag of the user's own on this sound
+//   --newtag            asks for the name of a new one
 //   --search word
 //   --star              makes this sound a favourite
 //   --roll, --vary
@@ -82,6 +84,16 @@ int main (int argc, char** argv)
                     plugin.library->setHandNow (plugin.synth(), h, plugin.capture().hand[static_cast<size_t> (h)]);
             else if (a == "--chip") editor.panel.browser.toggleChip (args[++i]);
             else if (a == "--tags") editor.panel.browser.showTags (true);
+            else if (a == "--tag")
+            {
+                auto name = args[++i];
+                if (const auto problem = plugin.library->addTag (name); problem.isNotEmpty())
+                    return fail (problem);
+                auto names = plugin.library->ownTagsOf (plugin.capture());
+                names.add (name);
+                plugin.library->setOwnTags (plugin.capture(), names);
+            }
+            else if (a == "--newtag") editor.panel.browser.newTag (std::nullopt);
             else if (a == "--search") editor.panel.browser.setSearch (args[++i]);
             else if (a == "--star") plugin.library->toggleFavourite (plugin.capture());
             else if (a == "--roll") plugin.roll();

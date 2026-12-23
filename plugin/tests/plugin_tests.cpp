@@ -966,6 +966,146 @@ TEST_CASE ("Sounds found online keep their maker and are not the user's to delet
     CHECK (editor.panel.browser.count() == 2);
 }
 
+TEST_CASE ("The user makes, puts on, renames and deletes tags of their own, on any sound")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    Editor editor (t.plugin);
+    auto& panel = editor.panel;
+    auto& browser = panel.browser;
+    auto& library = *t.plugin.library;
+    const auto fieldOf = [] (juce::Component& parent)
+    {
+        for (auto* c : parent.getChildren())
+            if (auto* f = dynamic_cast<TagField*> (c))
+                return f;
+        std::abort();
+    };
+    const auto type = [&] (juce::Component& parent, const char* text)
+    {
+        auto* f = fieldOf (parent);
+        REQUIRE (f->isVisible());
+        f->setText (juce::CharPointer_UTF8 (text), false);
+        f->onReturnKey();
+        panel.refresh();
+        return ! f->isVisible(); // whether the name was taken
+    };
+    const auto mine = [&]
+    {
+        juce::StringArray names;
+        for (const auto& tag : library.ownTags())
+            names.add (tag.name + ":" + juce::String (tag.sounds.size()));
+        return names.joinIntoString (",");
+    };
+    const auto choose = [&] (const juce::PopupMenu& menu, const juce::String& sub, const juce::String& start)
+    {
+        for (juce::PopupMenu::MenuItemIterator i (menu, true); i.next();)
+            if (auto& item = i.getItem(); item.text.startsWith (start) && item.action)
+            {
+                item.action();
+                panel.refresh();
+                return;
+            }
+        FAIL (sub << " " << start);
+    };
+    const auto rowOf = [&] (const char* name) { browser.setSearch (name); REQUIRE (browser.count() == 1); return 0; };
+
+    // From the browser; names that are taken are refused and can be typed again
+    browser.newTag (std::nullopt);
+    CHECK_FALSE (type (browser, "dark"));
+    CHECK_FALSE (type (browser, "Favourites"));
+    CHECK (type (browser, " Run "));
+    CHECK (mine() == "Run:0");
+    browser.newTag (std::nullopt);
+    fieldOf (browser)->setText ("Not this", false);
+    fieldOf (browser)->onEscapeKey();
+    CHECK (mine() == "Run:0");
+
+    // On a sound of the plugin itself
+    const auto& coal = factory (Synth::keys, "Coal Cart");
+    choose (browser.soundMenu (rowOf ("Coal Cart")), "Your tags", "Run");
+    CHECK (mine() == "Run:1");
+    choose (browser.soundMenu (0), "Your tags", "New tag");
+    CHECK (type (browser, "Live \xc3\xa9\xc3\xa9n"));
+    CHECK (library.ownTagsOf (coal).size() == 2);
+    choose (browser.soundMenu (0), "Your tags", "Live");
+    CHECK (library.ownTagsOf (coal) == juce::StringArray ("Run"));
+    CHECK (library.tagsOf (coal).size() == static_cast<int> (coal.tags.size()) + 1);
+    browser.setSearch ("run");
+    CHECK (browser.count() >= 1);
+    browser.setSearch ({});
+    browser.toggleChip ("Run");
+    CHECK (browser.count() == 1);
+
+    // Another name: what was chosen stays chosen
+    browser.renameTag ("Run");
+    CHECK_FALSE (type (browser, "Bass"));
+    CHECK (type (browser, "RUN"));
+    browser.renameTag ("RUN");
+    CHECK (type (browser, "Train"));
+    CHECK (library.ownTagsOf (coal) == juce::StringArray ("Train"));
+    CHECK (browser.count() == 1);
+
+    // In the save sheet: the copy keeps it and gets a new one; it stays out of the file
+    t.plugin.load (coal);
+    t.plugin.vary();
+    panel.sheet.open();
+    for (auto* c : panel.sheet.getChildren())
+        if (auto* name = dynamic_cast<juce::TextEditor*> (c); name != nullptr && name->getTitle() == "Name of the sound")
+        {
+            const auto add = [&] (const char* tag) // the last chip
+            {
+                const auto at = fieldOf (panel.sheet)->getBounds().getCentre().toFloat();
+                const auto now = juce::Time::getCurrentTime();
+                panel.sheet.mouseDown ({ juce::Desktop::getInstance().getMainMouseSource(), at, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &panel.sheet, &panel.sheet, now, at, now, 1, false });
+                CHECK (type (panel.sheet, tag));
+            };
+            add ("Mine");
+            browser.renameTag ("Mine"); // while the sheet is open
+            CHECK (type (browser, "Ours"));
+            name->setText ("Copy", false);
+            name->onReturnKey();
+            break;
+        }
+    const auto* copy = library.find (Synth::keys, "Copy");
+    REQUIRE (copy != nullptr);
+    CHECK (library.ownTagsOf (copy->patch) == juce::StringArray ("Ours", "Train"));
+    CHECK (copy->patch.tags == coal.tags);
+
+    // They follow the sound to another name, and are there after a restart of the DAW
+    REQUIRE (t.plugin.saveOver (*t.plugin.loadedFromUser(), { "Other", {}, coal.tags, "Chord" }).isEmpty());
+    CHECK (library.ownTagsOf (library.find (Synth::keys, "Other")->patch).size() == 2);
+    CHECK (Library().ownTagsOf (library.find (Synth::keys, "Other")->patch).size() == 2);
+    CHECK (Library().ownTags().size() == 3);
+    REQUIRE (library.remove (Library::Entry (*library.find (Synth::keys, "Other"))));
+    CHECK (mine() == juce::CharPointer_UTF8 ("Live \xc3\xa9\xc3\xa9n:0,Ours:0,Train:1"));
+
+    // Delete: with sounds it asks first. A chosen tag that goes no longer narrows the list.
+    panel.refresh();
+    CHECK (browser.count() == 1);
+    choose (browser.tagMenu ("Train"), "Delete", "Yes, take it off 1 sound");
+    CHECK (browser.count() == 40);
+    choose (browser.tagMenu ("Ours"), {}, "Delete");
+    CHECK (library.ownTags().size() == 1);
+    CHECK (library.ownTagsOf (coal).isEmpty());
+}
+
+TEST_CASE ("The save sheet has room for many tags")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    Editor editor (t.plugin);
+    for (int n = 1; n <= 40; ++n)
+    {
+        auto name = "A tag of my own " + juce::String (n);
+        REQUIRE (t.plugin.library->addTag (name).isEmpty());
+    }
+    editor.panel.refresh();
+    editor.panel.sheet.open();
+    CHECK (editor.panel.sheet.getHeight() > SaveSheet::lowest);
+    CHECK (editor.panel.getLocalBounds().contains (editor.panel.sheet.getBounds()));
+}
+
 TEST_CASE ("The keys of the window")
 {
     Library::useRoot (juce::File::createTempFile ("volcamos"));

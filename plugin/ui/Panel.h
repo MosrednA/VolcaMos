@@ -7,16 +7,23 @@ class SaveSheet : public juce::Component
 {
 public:
     explicit SaveSheet (Host&);
+    static constexpr int lowest = 372; ///< its height; more when there are many tags
     void open();
     void close();
     /** The sound it was opened for; another one closes it. */
     const std::string& soundName() const { return opened; }
+    /** The user's own tags may have changed. */
+    void showTags() { placeChips(); repaint(); }
+    void tagRenamed (const juce::String& from, const juce::String& to);
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
 
 private:
-    struct Chip { std::string tag; juce::Rectangle<int> area; };
+    enum class Kind { tag, ownTag, newTag };
+    struct Chip { juce::String tag; juce::Rectangle<int> area; Kind kind; };
+    bool isOn (const Chip&) const;
+    void newTag();
     void placeChips();
     void save (bool asNew);
     void nameChanged();
@@ -31,6 +38,8 @@ private:
     std::optional<Library::Entry> mine; ///< the user's sound that is being changed
     std::vector<Chip> chips;
     std::vector<std::string> tags;
+    juce::StringArray ownTags; ///< of the user's own, those this sound gets
+    TagField field;
     juce::String problem;
 };
 

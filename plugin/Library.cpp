@@ -29,6 +29,7 @@ Library::Library()
                 for (size_t h = 0; h < info (s).hands.size(); ++h)
                     hands[static_cast<size_t> (s)][h] = juce::jlimit (-1, info (s).hands[h].last(), now->getIntAttribute (info (s).hands[h].id, -1));
     }
+    readTags();
     refresh();
 }
 
@@ -48,6 +49,140 @@ void Library::writeSettings()
     }
     if (root().createDirectory())
         xml.writeTo (root().getChildFile ("Settings.xml"));
+}
+
+/** A file of their own: a DAW that has an older version loaded writes the settings without them. */
+void Library::readTags()
+{
+    if (const auto xml = juce::parseXML (root().getChildFile ("Tags.xml")); xml != nullptr && xml->hasTagName ("VolcaMosTags"))
+        for (const auto* t : xml->getChildWithTagNameIterator ("Tag"))
+        {
+            OwnTag tag { t->getStringAttribute ("name").trim(), {} };
+            if (tagProblem (tag.name).isNotEmpty())
+                continue;
+            for (const auto* s : t->getChildWithTagNameIterator ("Sound"))
+                tag.sounds.addIfNotAlreadyThere (s->getStringAttribute ("name"));
+            tagged.push_back (std::move (tag));
+        }
+}
+
+void Library::writeTags()
+{
+    ++changes;
+    std::sort (tagged.begin(), tagged.end(), [] (const OwnTag& a, const OwnTag& b) { return a.name.compareNatural (b.name) < 0; });
+    juce::XmlElement xml ("VolcaMosTags");
+    for (const auto& tag : tagged)
+    {
+        auto* t = xml.createNewChildElement ("Tag");
+        t->setAttribute ("name", tag.name);
+        for (const auto& sound : tag.sounds)
+            t->createNewChildElement ("Sound")->setAttribute ("name", sound);
+    }
+    if (root().createDirectory())
+        xml.writeTo (root().getChildFile ("Tags.xml"));
+}
+
+juce::String Library::tagProblem (const juce::String& name) const
+{
+    if (name.isEmpty() || name.length() > longestTag)
+        return "A tag has 1 to " + juce::String (longestTag) + " letters.";
+    juce::StringArray taken { filters::handsOff, filters::favourites, filters::own, filters::foundOnline, filters::yours };
+    for (const auto& group : tagGroups())
+        for (const auto* tag : group.tags)
+            taken.add (tag);
+    for (const auto& tag : tagged)
+        taken.add (tag.name);
+    const int at = taken.indexOf (name, true);
+    return at < 0 ? juce::String() : "There is already a tag " + taken[at] + ".";
+}
+
+juce::StringArray Library::ownTagsOf (const Patch& p) const
+{
+    juce::StringArray names;
+    for (const auto& tag : tagged)
+        if (tag.sounds.contains (key (p)))
+            names.add (tag.name);
+    return names;
+}
+
+juce::StringArray Library::tagsOf (const Patch& p) const
+{
+    juce::StringArray names;
+    for (const auto& tag : p.tags)
+        names.add (juce::String::fromUTF8 (tag.c_str()));
+    for (const auto& tag : ownTagsOf (p))
+        names.addIfNotAlreadyThere (tag);
+    return names;
+}
+
+juce::String Library::addTag (juce::String& name)
+{
+    name = name.trim();
+    for (const auto& tag : tagged)
+        if (tag.name.equalsIgnoreCase (name))
+        {
+            name = tag.name;
+            return {};
+        }
+    if (const auto problem = tagProblem (name); problem.isNotEmpty())
+        return problem;
+    tagged.push_back ({ name, {} });
+    writeTags();
+    return {};
+}
+
+juce::String Library::renameTag (const juce::String& from, const juce::String& to)
+{
+    const auto name = to.trim();
+    const auto tag = std::find_if (tagged.begin(), tagged.end(), [&] (const OwnTag& t) { return t.name == from; });
+    if (tag == tagged.end())
+        return "The tag " + from + " is gone.";
+    if (! name.equalsIgnoreCase (from)) // only other capitals is no clash with itself
+        if (const auto problem = tagProblem (name); problem.isNotEmpty())
+            return problem;
+    tag->name = name;
+    writeTags();
+    return {};
+}
+
+void Library::removeTag (const juce::String& name)
+{
+    if (std::erase_if (tagged, [&] (const OwnTag& t) { return t.name == name; }) > 0)
+        writeTags();
+}
+
+void Library::setOwnTags (const Patch& p, const juce::StringArray& names)
+{
+    if (ownTagsOf (p) == names)
+        return;
+    for (auto& tag : tagged)
+        if (names.contains (tag.name))
+            tag.sounds.addIfNotAlreadyThere (key (p));
+        else
+            tag.sounds.removeString (key (p));
+    writeTags();
+}
+
+void Library::moveSound (const juce::String& before, const juce::String& after)
+{
+    if (favourites.contains (before))
+    {
+        favourites.removeString (before);
+        if (after.isNotEmpty())
+            favourites.addIfNotAlreadyThere (after);
+        writeSettings();
+    }
+    bool moved = false;
+    for (auto& tag : tagged)
+        if (tag.sounds.contains (before))
+        {
+            tag.sounds.removeString (before);
+            if (after.isNotEmpty())
+                tag.sounds.addIfNotAlreadyThere (after);
+            moved = true;
+        }
+    if (moved)
+        writeTags();
 }
 
 void Library::setWindowScale (double s)
@@ -145,12 +280,8 @@ juce::String Library::replace (const Entry& old, const Patch& patch)
         return problem;
     if (oldFile != fileFor (patch.synth, juce::String::fromUTF8 (patch.name.c_str())) && ! oldFile.moveToTrash())
         return "Saved, but Windows did not let go of " + oldFile.getFullPathName() + ".";
-    if (before != after && favourites.contains (before))
-    {
-        favourites.removeString (before);
-        favourites.addIfNotAlreadyThere (after);
-        writeSettings();
-    }
+    if (before != after)
+        moveSound (before, after);
     refresh();
     return {};
 }
@@ -169,11 +300,7 @@ bool Library::remove (const Entry& e)
     const bool gone = e.isUser() && e.file.moveToTrash();
     if (gone)
     {
-        if (favourites.contains (was))
-        {
-            favourites.removeString (was);
-            writeSettings();
-        }
+        moveSound (was, {});
         refresh();
     }
     return gone;

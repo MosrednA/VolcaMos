@@ -14,9 +14,9 @@ const juce::Rectangle<int> keysTab { 206, 14, 164, 44 }, bassTab { 374, 14, 164,
 //==============================================================================
 SaveSheet::SaveSheet (Host& h)
     : host (h), keep (h, "Save", "Keeps this sound as a text file in Documents, VolcaMos, Presets.", Button::Kind::strong),
-      copy (h, "Save as new", "Keeps the old one too."), cancel (h, "Cancel", "Back without saving.")
+      copy (h, "Save as new", "Keeps the old one too."), cancel (h, "Cancel", "Back without saving."), field (h)
 {
-    const auto field = [this] (juce::TextEditor& t, float size, const juce::String& title)
+    const auto style = [this] (juce::TextEditor& t, float size, const juce::String& title)
     {
         t.setFont (theme::text (size));
         t.setIndents (12, 9);
@@ -24,8 +24,8 @@ SaveSheet::SaveSheet (Host& h)
         t.onReturnKey = [this] { save (false); };
         t.onEscapeKey = [this] { close(); };
     };
-    field (name, 20.0f, "Name of the sound");
-    field (note, 15.5f, "Note");
+    style (name, 20.0f, "Name of the sound");
+    style (note, 15.5f, "Note");
     name.onTextChange = [this] { nameChanged(); };
     name.setInputRestrictions (60);
     note.setInputRestrictions (110);
@@ -34,6 +34,7 @@ SaveSheet::SaveSheet (Host& h)
     cancel.onClick = [this] { close(); };
     for (juce::Component* c : std::initializer_list<juce::Component*> { &name, &note, &keep, &copy, &cancel })
         addAndMakeVisible (c);
+    addChildComponent (field);
 }
 
 void SaveSheet::open()
@@ -46,6 +47,9 @@ void SaveSheet::open()
     play = p.play;
     problem.clear();
     const auto now = juce::String::fromUTF8 (p.name.c_str());
+    auto from = p; // a varied sound keeps the tags of the one it came from
+    from.name = now.trimCharactersAtEnd (" *").toStdString();
+    ownTags = host.plugin.library->ownTagsOf (mine ? p : from);
     name.setText (mine ? now : host.plugin.library->freeName (p.synth, now.trimCharactersAtEnd (" *")), false);
     name.applyColourToAllText (theme::paper);
     note.setText (juce::String::fromUTF8 (p.note.c_str()), false);
@@ -118,26 +122,66 @@ void SaveSheet::save (bool asNew)
     const bool over = mine && ! asNew && (text.equalsIgnoreCase (mine->name()) || ! host.plugin.library->exists (host.plugin.synth(), text));
     problem = over ? host.plugin.saveOver (*mine, label()) : host.plugin.saveAs (label());
     if (problem.isEmpty())
+    {
+        host.plugin.library->setOwnTags (host.plugin.capture(), ownTags);
         close();
+    }
     repaint();
+}
+
+bool SaveSheet::isOn (const Chip& chip) const
+{
+    return chip.kind == Kind::ownTag ? ownTags.contains (chip.tag) : std::find (tags.begin(), tags.end(), chip.tag.toStdString()) != tags.end();
+}
+
+void SaveSheet::newTag()
+{
+    field.open ({}, [this] (const juce::String& text)
+    {
+        auto tag = text;
+        const auto refused = host.plugin.library->addTag (tag);
+        if (refused.isEmpty())
+            ownTags.addIfNotAlreadyThere (tag);
+        return refused;
+    },
+    [this] (bool byKey)
+    {
+        showTags();
+        if (byKey)
+            name.grabKeyboardFocus();
+    });
+    showTags();
+}
+
+void SaveSheet::tagRenamed (const juce::String& from, const juce::String& to)
+{
+    if (const int at = ownTags.indexOf (from); at >= 0)
+        ownTags.set (at, to);
 }
 
 void SaveSheet::placeChips()
 {
     chips.clear();
     int x = 20, y = 224;
+    const auto add = [&] (const juce::String& tag, Kind kind)
+    {
+        const int w = kind == Kind::newTag && field.isVisible() ? TagField::width : juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (15.0f), tag)) + 22;
+        if (x + w > getWidth() - 20)
+        {
+            x = 20;
+            y += 33;
+        }
+        chips.push_back ({ tag, { x, y, w, 28 }, kind });
+        x += w + 6;
+    };
     for (const auto& group : tagGroups())
         for (const auto* tag : group.tags)
-        {
-            const int w = juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (15.0f), tag)) + 22;
-            if (x + w > getWidth() - 20)
-            {
-                x = 20;
-                y += 33;
-            }
-            chips.push_back ({ tag, { x, y, w, 28 } });
-            x += w + 6;
-        }
+            add (tag, Kind::tag);
+    for (const auto& tag : host.plugin.library->ownTags())
+        add (tag.name, Kind::ownTag);
+    add ("+ Tag", Kind::newTag);
+    field.setBounds (chips.back().area);
+    setSize (getWidth(), juce::jmax (lowest, y + 28 + 46)); // room for what went wrong
 }
 
 void SaveSheet::resized()
@@ -157,9 +201,13 @@ void SaveSheet::mouseDown (const juce::MouseEvent& e)
     for (const auto& chip : chips)
         if (chip.area.contains (e.getPosition()))
         {
-            if (std::erase (tags, chip.tag) == 0)
-                tags.push_back (chip.tag);
-            repaint();
+            if (chip.kind == Kind::newTag)
+                return newTag();
+            if (chip.kind == Kind::ownTag)
+                isOn (chip) ? ownTags.removeString (chip.tag) : (void) ownTags.add (chip.tag);
+            else if (std::erase (tags, chip.tag.toStdString()) == 0)
+                tags.push_back (chip.tag.toStdString());
+            return repaint();
         }
 }
 
@@ -185,9 +233,14 @@ void SaveSheet::paint (juce::Graphics& g)
     g.setFont (theme::text (15.0f));
     for (const auto& chip : chips)
     {
-        const bool on = std::find (tags.begin(), tags.end(), chip.tag) != tags.end();
-        g.setColour (on ? theme::paper : ink.deep);
+        const bool on = isOn (chip);
+        g.setColour (on ? theme::paper : chip.kind == Kind::newTag ? ink.plate : ink.deep);
         g.fillRoundedRectangle (chip.area.toFloat(), 4.0f);
+        if (chip.kind != Kind::tag)
+        {
+            g.setColour (ink.quiet.withAlpha (0.55f));
+            g.drawRoundedRectangle (chip.area.toFloat().reduced (0.5f), 4.0f, 1.0f);
+        }
         g.setColour (on ? ink.deep : theme::paper);
         g.drawText (chip.tag, chip.area, juce::Justification::centred, false);
     }
@@ -412,6 +465,7 @@ Panel::Panel (VolcaMosProcessor& p)
     for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &scenes, &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
         addAndMakeVisible (c);
     addChildComponent (sheet);
+    browser.onTagRenamed = [this] (const juce::String& from, const juce::String& to) { sheet.tagRenamed (from, to); };
     setSize (width, height);
     showSynth();
     refresh();
@@ -435,7 +489,7 @@ void Panel::resized()
     browser.setBounds (margin, top, listWidth, height - top - 38);
     picture->setBounds (width - margin - pictureWidth, top, pictureWidth, soundHeight);
     scenes.setBounds (faceX, sceneTop, faceWidth, sceneHeight);
-    sheet.setBounds (faceX, top, faceWidth, 372);
+    sheet.setBounds (faceX, top, faceWidth, SaveSheet::lowest);
     send.setBounds (width - margin - 82, 20, 82, 32);
     channel.setBounds (width - margin - 82 - 64, 20, 58, 32);
     play.setBounds (width - margin - 82 - 64 - 82, 20, 64, 32);
@@ -463,6 +517,8 @@ void Panel::refresh()
         channel.setLabel ("Ch " + juce::String (plugin.channel (plugin.synth())));
         if (sheet.isVisible() && sheet.soundName() != shown.name)
             sheet.close();
+        else if (sheet.isVisible())
+            sheet.showTags();
         repaint();
     }
     undo.setEnabled (plugin.canUndo());
@@ -553,9 +609,7 @@ void Panel::paint (juce::Graphics& g)
     layout.createLayout (text, static_cast<float> (words.getWidth()));
     layout.draw (g, words.toFloat());
     words.removeFromTop (juce::roundToInt (layout.getHeight()) + 6);
-    juce::StringArray tags;
-    for (const auto& t : shown.tags)
-        tags.add (juce::String (t));
+    const auto tags = plugin.library->tagsOf (shown);
     g.setColour (theme::paper.withAlpha (0.92f));
     g.setFont (theme::text (15.5f, theme::Weight::medium));
     if (! shown.note.empty())

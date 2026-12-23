@@ -13,7 +13,7 @@ sounds were designed from the parameters**, not by ear; expect corrections. 242 
 | `core/` | Plain C++, no JUCE. `Volca` (the controls and hand controls of both synths), `Patch` (preset text), `Sender` (paces the CCs), `NoteShift` (Octave for MIDI notes), `Audition` (the patterns), `Dice`. |
 | `presets/*.volcamos` | Factory sounds, embedded in file name order: that order is the order in the browser. Grouped by hand position, so a long walk with arrow down needs nothing turned. |
 | `tools/found.py`, `tools/found.txt` | Patches other people share: links, tags and a pattern in git, the patches themselves only in `Documents/VolcaMos/Found`, because nobody states a licence. `docs/sources.md` says what was searched. |
-| `plugin/Processor`, `plugin/Library` | The JUCE side. The library (own, found and user sounds, favourites, hand positions, window size) is shared by all instances in a process and lives in `Documents/VolcaMos`. |
+| `plugin/Processor`, `plugin/Library` | The JUCE side. The library (own, found and user sounds, favourites, the user's tags, hand positions, window size) is shared by all instances in a process and lives in `Documents/VolcaMos`. |
 | `plugin/ui/` | `Panel` (window), `Browser`, `Controls`, `Print` (the picture of a sound), `Theme`. |
 | `plugin/tools/snapshot.cpp` | Pictures of the window without a host. |
 | `tools/reaper_route.py` | The host test: renders a song and one with scenes in a REAPER of its own and reads the MIDI behind the plugin. |
@@ -50,6 +50,10 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
   The number in a yellow circle is how many controls a sound needs set differently; pointing at the sound names them. Until the first "Done" there are no numbers: they were the same (11) on every sound and the user asked what they were.
 - The user makes, edits, renames and deletes only their own sounds. A name that belongs to an own or found sound is refused, so a name always means one sound. After Delete the sound stays loaded and can
   be saved again. Every old file goes to the Recycle Bin.
+- The user's own tags go on every sound, also on those of the plugin and found ones, which they cannot edit. So they are kept by name of the sound in `Tags.xml` and not in the sound's file:
+  a rename or delete is one change, and no project or undo step brings an old name back. Not in `Settings.xml`, because an older version in another DAW writes that without them.
+  They are made with "+ Tag" (tags open, or the save sheet) or by a right click on a sound, and have a line around them. Right-click one to rename or delete it. Delete asks when sounds have it: there is no Recycle Bin for it.
+  The built-in tags stay as they are, and a tag of the user cannot have the name of one or of a filter.
 - One window, the user's choice of 2026-12-23 after "hide some of the features" on Reddit. The tags are folded away behind a button (key T) and small when open; the chosen ones stay in sight, so a short list always says why.
   Whether they are open is kept in the settings and read when a window opens. Next to the picture are Roll, Vary, Undo, Save and More; Redo, New, favourite and Delete are in More.
   Delete there does not ask, because the Recycle Bin has it.
