@@ -3,7 +3,7 @@
 VST3 plugin (Windows x64, JUCE, C++20) that controls a Korg volca keys and a volca bass from REAPER over MIDI CC, and lets you browse presets and hear
 each one on the real synth at once. By MosrednA. Interface text is English. What belongs to the maker's own computer and studio is in `AGENTS.local.md`, which is not in git; read it when it is there.
 
-Status: 2026-12-23, version 0.1.1. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. **The 80 own
+Status: 2026-12-23, version 0.1.2. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. **The 80 own
 sounds were designed from the parameters**, not by ear; expect corrections. 242 patches by other people come from VolcaShare with exact values.
 
 ## Where things are
