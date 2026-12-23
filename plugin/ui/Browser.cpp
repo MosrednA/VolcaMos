@@ -10,8 +10,12 @@ const juce::String favourites { "Favourites" }, yours { "Yours" }, handsOff { "H
 constexpr int chipHeight = 24;
 } // namespace
 
-Browser::Browser (Host& h) : host (h), list ("Sounds", this)
+Browser::Browser (Host& h)
+    : host (h), list ("Sounds", this), tagsButton (h, "Tags", "Shows the tags, to narrow the list down to basses, dark sounds, echoes and so on. Key T."), open (h.plugin.library->tagsShown())
 {
+    tagsButton.onClick = [this] { showTags (! open); };
+    tagsButton.setOn (open);
+    addAndMakeVisible (tagsButton);
     search.setFont (theme::text (16.0f, theme::Weight::medium));
     search.setIndents (12, 8);
     search.onTextChange = [this] { filter(); };
@@ -27,13 +31,15 @@ Browser::Browser (Host& h) : host (h), list ("Sounds", this)
 
 void Browser::resized()
 {
-    search.setBounds (0, 0, getWidth(), 36);
+    search.setBounds (0, 0, getWidth() - 72, 36);
+    tagsButton.setBounds (getWidth() - 66, 0, 66, 36);
     placeChips();
 }
 
 void Browser::placeChips()
 {
     chips.clear();
+    over = -1;
     int x = 0, y = 46;
     const auto add = [&] (const juce::String& name, bool special)
     {
@@ -50,7 +56,8 @@ void Browser::placeChips()
         add (name, true);
     for (const auto& group : tagGroups())
         for (const auto* tag : group.tags)
-            add (tag, false);
+            if (open || wanted.contains (tag))
+                add (tag, false);
     y += chipHeight + 10;
     list.setBounds (0, y, getWidth(), getHeight() - y);
 }
@@ -114,6 +121,16 @@ void Browser::toggleChip (const juce::String& name)
         wanted.removeString (name);
     else
         wanted.add (name);
+    placeChips();
+    filter();
+}
+
+void Browser::showTags (bool b)
+{
+    open = b;
+    tagsButton.setOn (open);
+    host.plugin.library->setTagsShown (open);
+    placeChips();
     filter();
 }
 

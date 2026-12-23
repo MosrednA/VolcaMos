@@ -46,6 +46,9 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - A hand control is yellow as long as the plugin does not know that the synth stands that way; "Done" tells it. "Hands off" in the browser shows the sounds that need nothing turned.
 - The user makes, edits, renames and deletes only their own sounds. A name that belongs to an own or found sound is refused, so a name always means one sound. After Delete the sound stays loaded and can
   be saved again. Every old file goes to the Recycle Bin.
+- Three views, chosen by the user after "hide some of the features" on Reddit (2026-12-23): Browse (list, large picture, what to set by hand), Tweak (knobs over the full width) and Both, the one a new user gets.
+  What to set by hand is in every view. The tags are folded away; the chosen ones stay in sight, so a short list always says why. View and tags are kept in the settings and read when a window opens, so two open
+  windows can differ. Redo, New, favourite and Delete are in the More menu; Delete there does not ask, because the Recycle Bin has it.
 - The picture is different for each synth and shows every setting (a test holds that), without jumps while a knob turns: no random numbers from a hash. The pictures must tell sounds apart;
   `--prints 48x34` of the snapshot tool draws them all on one sheet. Median distance to the most similar one went from 4.8 to 12.1 (keys) and 2.2 to 10.2 (bass), of 255.
   Rejected: thin strands of snow or lava, and even stripes under a flat rim ("slierten").

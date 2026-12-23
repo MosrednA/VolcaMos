@@ -75,6 +75,20 @@ Counted count (const std::vector<juce::MidiMessage>& list, int channel)
     return c;
 }
 
+/** Chooses from the More menu; a grey item does nothing. */
+void pick (Panel& panel, const char* start)
+{
+    const auto menu = panel.moreMenu();
+    for (juce::PopupMenu::MenuItemIterator i (menu); i.next();)
+        if (auto& item = i.getItem(); item.text.startsWith (start))
+        {
+            if (item.isEnabled && item.action)
+                item.action();
+            return;
+        }
+    FAIL (start);
+}
+
 const Patch& factory (Synth s, const char* name)
 {
     for (const auto& p : factoryPatches())
@@ -566,20 +580,99 @@ TEST_CASE ("The save sheet saves, renames, copies and replaces, and leaves other
     CHECK (library.find (Synth::keys, "Two")->patch.value[keys::cutoff] == 5);
     CHECK (library.find (Synth::keys, "Three")->patch.value[keys::cutoff] != 5);
 
-    // Delete asks first
-    Button* bin = nullptr;
-    for (auto* c : editor.panel.getChildren())
-        if (c->getTitle() == "Delete")
-            bin = dynamic_cast<Button*> (c);
-    REQUIRE (bin != nullptr);
-    editor.panel.refresh();
-    bin->onClick();
-    CHECK (mine() == "Three,Two");
-    editor.panel.hint ({}, {}); // the mouse went away
-    bin->onClick();
-    CHECK (mine() == "Three,Two");
-    bin->onClick();
+    // Delete is in the More menu
+    pick (editor.panel, "Delete");
     CHECK (mine() == "Three");
+    editor.panel.refresh();
+    pick (editor.panel, "Delete"); // the sound is still loaded, but no longer the user's: nothing happens
+    CHECK (mine() == "Three");
+}
+
+TEST_CASE ("The window shows the list, the knobs or both, and opens as it was left")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    const auto facesShown = [] (Panel& panel)
+    {
+        int knobs = 0;
+        for (auto* c : panel.getChildren())
+            if (auto* face = dynamic_cast<Face*> (c))
+                for (auto* k : face->getChildren())
+                    knobs += k->isVisible() && dynamic_cast<Knob*> (k) != nullptr ? 1 : 0;
+        return knobs;
+    };
+    const auto inside = [] (Panel& panel)
+    {
+        std::vector<juce::Component*> shown;
+        for (auto* c : panel.getChildren())
+            if (c->isVisible())
+                shown.push_back (c);
+        for (size_t i = 0; i < shown.size(); ++i)
+        {
+            INFO (shown[i]->getTitle());
+            CHECK_FALSE (shown[i]->getBounds().isEmpty());
+            CHECK (panel.getLocalBounds().contains (shown[i]->getBounds()));
+            for (size_t j = i + 1; j < shown.size(); ++j)
+            {
+                INFO (shown[j]->getTitle());
+                CHECK_FALSE (shown[i]->getBounds().intersects (shown[j]->getBounds()));
+            }
+        }
+    };
+    {
+        Editor editor (t.plugin);
+        auto& panel = editor.panel;
+        CHECK (panel.browser.isVisible()); // both, to begin with
+        CHECK (facesShown (panel) == 14);
+        CHECK_FALSE (panel.browser.tagsShown());
+        for (const auto s : { Synth::keys, Synth::bass })
+        {
+            t.plugin.setSynth (s);
+            panel.refresh();
+            const int all = s == Synth::keys ? 14 : 11;
+            for (const char key : { '1', '2', '3', '2', '1' })
+            {
+                INFO (key);
+                CHECK (panel.keyPressed (juce::KeyPress (key, 0, static_cast<juce::juce_wchar> (key))));
+                CHECK (panel.browser.isVisible() == (key != '2'));
+                CHECK (facesShown (panel) == (key == '1' ? 0 : all));
+                inside (panel);
+            }
+        }
+        panel.keyPressed (juce::KeyPress ('2', 0, '2'));
+        const auto before = t.plugin.capture().name; // the arrows work without the list
+        panel.keyPressed (juce::KeyPress (juce::KeyPress::downKey));
+        CHECK (t.plugin.capture().name != before);
+        panel.keyPressed (juce::KeyPress ('1', 0, '1'));
+        panel.keyPressed (juce::KeyPress ('t', 0, 't'));
+        CHECK (panel.browser.tagsShown());
+    }
+    CHECK (t.plugin.library->view() == View::browse);
+    CHECK (Library().view() == View::browse); // from disk
+    CHECK (Library().tagsShown());
+    Editor again (t.plugin);
+    CHECK (again.panel.browser.tagsShown());
+    CHECK (facesShown (again.panel) == 0);
+}
+
+TEST_CASE ("The More menu does what it says")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    Editor editor (t.plugin);
+    auto& panel = editor.panel;
+    t.plugin.load (factory (Synth::keys, "Coal Cart"));
+    pick (panel, "Add to favourites");
+    CHECK (t.plugin.library->isFavourite (t.plugin.capture()));
+    pick (panel, "Remove from favourites");
+    CHECK_FALSE (t.plugin.library->isFavourite (t.plugin.capture()));
+    pick (panel, "New");
+    CHECK (t.plugin.capture().name != "Coal Cart");
+    const auto fresh = t.plugin.capture().name;
+    t.plugin.undo();
+    CHECK (t.plugin.capture().name == "Coal Cart");
+    pick (panel, "Redo");
+    CHECK (t.plugin.capture().name == fresh);
 }
 
 TEST_CASE ("Every setting has a place in the picture")

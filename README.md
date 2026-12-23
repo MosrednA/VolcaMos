@@ -18,6 +18,16 @@ A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is 
 - **Automate everything.** Each control that takes MIDI is a host parameter. The project remembers the sound and sends it again when it opens and when the song starts.
 - **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned.
 
+## Browse, Tweak or Both
+
+Three views, so you see only what you need. The window opens the way you left it.
+
+| Both: the list and the knobs | Tweak: only the knobs, larger |
+| --- | --- |
+| ![The volca keys with the list and the knobs](docs/keys.png) | ![The volca bass with only its knobs](docs/bass.png) |
+
+**Browse** leaves out the knobs and makes the picture big. **Tags** opens the tags when you want to narrow the list down. **More** has redo, a new empty sound, favourite and delete.
+
 ## The picture is the sound
 
 Every sound draws its own landscape, and every setting has a place in it. Turn a knob and the land moves.
@@ -97,6 +107,8 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | Enter | hear it again |
 | R, V | roll, vary |
 | N, S | new sound, save |
+| 1, 2, 3 | Browse, Tweak, Both |
+| T | the tags |
 | Ctrl+Z, Ctrl+Y | undo, redo |
 
 ## More sounds

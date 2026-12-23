@@ -34,7 +34,7 @@ private:
     juce::String problem;
 };
 
-/** The face of one volca: its knobs, selectors and what is set by hand. */
+/** The face of one volca: what is set by hand, and under it the selectors and knobs. */
 class Face : public juce::Component
 {
 public:
@@ -42,6 +42,9 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void refresh();
+    /** Without the knobs only the strip of what is set by hand is left. */
+    void showKnobs (bool);
+    static constexpr int stripHeight = 76;
 
 private:
     struct Section { juce::String title; std::vector<Knob*> knobs; juce::Rectangle<int> area; };
@@ -55,6 +58,7 @@ private:
     std::vector<Row> rows;
     Button done, tune;
     int turns = -1;
+    bool knobsShown = true;
 };
 
 class Panel : public juce::Component, public Host
@@ -70,6 +74,9 @@ public:
     void mouseMove (const juce::MouseEvent&) override;
     void hint (const juce::String& title, const juce::String& text) override;
     void editSound() override { sheet.open(); }
+    void setView (View);
+    /** What is not needed all the time. */
+    juce::PopupMenu moreMenu();
     /** Follows the plugin; the editor calls it many times a second. */
     void refresh();
 
@@ -80,16 +87,16 @@ private:
     class Picture;
     void showSynth();
     void channelMenu();
-    void deleteSound();
-    void disarm();
 
     theme::Look look;
     std::unique_ptr<Face> face;
     std::unique_ptr<Picture> picture;
-    Selector listen;
-    Button play, channel, send, dice, variation, undo, redo, fresh, save, bin, star;
+    Selector views, listen;
+    Button play, channel, send, previous, next, dice, variation, undo, save, more;
+    View view;
+    juce::Rectangle<int> wordsArea; ///< where the name and note go
     volca::Patch shown;
     juce::String hintTitle, hintText;
     int seenRevision = -1, seenLibrary = -1;
-    bool edited = false, armed = false; ///< armed: Delete was pressed once
+    bool edited = false;
 };

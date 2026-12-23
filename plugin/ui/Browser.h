@@ -19,6 +19,9 @@ public:
     void refresh();
     void setSearch (const juce::String& s) { search.setText (s, false); filter(); }
     void toggleChip (const juce::String&);
+    /** Opens or closes the tags. Closed, those that are chosen stay in sight. */
+    void showTags (bool);
+    bool tagsShown() const { return open; }
     int count() const { return static_cast<int> (found.size()); }
 
 private:
@@ -39,6 +42,8 @@ private:
     Host& host;
     juce::TextEditor search;
     juce::ListBox list;
+    Button tagsButton;
+    bool open;
     std::vector<Chip> chips;
     juce::StringArray wanted;
     std::vector<Library::Entry> found; ///< copies: the library may read its folder again

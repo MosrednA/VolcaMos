@@ -9,6 +9,8 @@
 //   --preset name       loads a sound
 //   --done              the synth stands as this sound wants it
 //   --chip Dark         a tag, or Hands off, Favourites, Yours
+//   --tags              opens the tags
+//   --view browse       or tweak, or both
 //   --search word
 //   --star              makes this sound a favourite
 //   --roll, --vary
@@ -79,6 +81,14 @@ int main (int argc, char** argv)
                 for (int h = 0; h < static_cast<int> (volca::info (plugin.synth()).hands.size()); ++h)
                     plugin.library->setHandNow (plugin.synth(), h, plugin.capture().hand[static_cast<size_t> (h)]);
             else if (a == "--chip") editor.panel.browser.toggleChip (args[++i]);
+            else if (a == "--tags") editor.panel.browser.showTags (true);
+            else if (a == "--view")
+            {
+                const int v = juce::StringArray { "browse", "tweak", "both" }.indexOf (args[++i]);
+                if (v < 0)
+                    return fail ("No view " + args[i]);
+                editor.panel.setView (static_cast<View> (v));
+            }
             else if (a == "--search") editor.panel.browser.setSearch (args[++i]);
             else if (a == "--star") plugin.library->toggleFavourite (plugin.capture());
             else if (a == "--roll") plugin.roll();
