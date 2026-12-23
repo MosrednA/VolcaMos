@@ -16,17 +16,7 @@ A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is 
 - **Roll** the dice for a new sound, or **Vary** the one you have. Undo takes everything back.
 - **Make your own.** Start empty or from any sound, then save it with a name, a note, a pattern and tags.
 - **Automate everything.** Each control that takes MIDI is a host parameter. The project remembers the sound and sends it again when it opens and when the song starts.
-- **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned. From then on a number in a yellow circle says how many controls a sound needs set differently; point at the sound to read which.
-
-## Browse, Tweak or Both
-
-Three views, so you see only what you need. The window opens the way you left it.
-
-| Both: a list and the knobs | Tweak: only the knobs, larger |
-| --- | --- |
-| ![The volca keys with a list and the knobs](docs/keys.png) | ![The volca bass with only its knobs](docs/bass.png) |
-
-**Browse** is a gallery: every sound with its picture, and the arrow keys walk through it. **Tags** opens the tags when you want to narrow the list down. **More** has redo, a new empty sound, favourite and delete.
+- **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned.
 
 ## The picture is the sound
 
@@ -107,8 +97,6 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | Enter | hear it again |
 | R, V | roll, vary |
 | N, S | new sound, save |
-| 1, 2, 3 | Browse, Tweak, Both |
-| T | the tags |
 | Ctrl+Z, Ctrl+Y | undo, redo |
 
 ## More sounds
