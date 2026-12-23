@@ -21,7 +21,6 @@ Library::Library()
     if (const auto xml = juce::parseXML (root().getChildFile ("Settings.xml")); xml != nullptr && xml->hasTagName ("VolcaMos"))
     {
         scale = juce::jlimit (0.0, 2.0, xml->getDoubleAttribute ("scale", 0.0));
-        shownView = static_cast<View> (juce::jlimit (0, 2, xml->getIntAttribute ("view", static_cast<int> (View::both))));
         tags = xml->getBoolAttribute ("tags", false);
         for (const auto* f : xml->getChildWithTagNameIterator ("Favourite"))
             favourites.add (f->getStringAttribute ("name"));
@@ -38,7 +37,6 @@ void Library::writeSettings()
     ++changes;
     juce::XmlElement xml ("VolcaMos");
     xml.setAttribute ("scale", scale);
-    xml.setAttribute ("view", static_cast<int> (shownView));
     xml.setAttribute ("tags", tags ? 1 : 0);
     for (const auto& name : favourites)
         xml.createNewChildElement ("Favourite")->setAttribute ("name", name);
@@ -55,12 +53,6 @@ void Library::writeSettings()
 void Library::setWindowScale (double s)
 {
     scale = s;
-    writeSettings();
-}
-
-void Library::setView (View v)
-{
-    shownView = v;
     writeSettings();
 }
 

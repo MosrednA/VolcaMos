@@ -42,8 +42,6 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void refresh();
-    /** Without the knobs only the strip of what is set by hand is left. */
-    void showKnobs (bool);
     static constexpr int stripHeight = 76;
 
 private:
@@ -58,7 +56,6 @@ private:
     std::vector<Row> rows;
     Button done, tune;
     int turns = -1;
-    bool knobsShown = true;
 };
 
 class Panel : public juce::Component, public Host
@@ -74,7 +71,6 @@ public:
     void mouseMove (const juce::MouseEvent&) override;
     void hint (const juce::String& title, const juce::String& text) override;
     void editSound() override { sheet.open(); }
-    void setView (View);
     /** What is not needed all the time. */
     juce::PopupMenu moreMenu();
     /** Follows the plugin; the editor calls it many times a second. */
@@ -87,18 +83,12 @@ private:
     class Picture;
     void showSynth();
     void channelMenu();
-    void paintLine (juce::Graphics&, const juce::String& name);
-    void paintWords (juce::Graphics&, const juce::String& name);
-    void paintCredits (juce::Graphics&, juce::Rectangle<int>, const juce::String& name, juce::Justification);
-    void paintHint (juce::Graphics&);
 
     theme::Look look;
     std::unique_ptr<Face> face;
     std::unique_ptr<Picture> picture;
-    Selector views, listen;
-    Button play, channel, send, previous, next, dice, variation, undo, save, more;
-    View view;
-    juce::Rectangle<int> wordsArea; ///< where the name and note go
+    Selector listen;
+    Button play, channel, send, dice, variation, undo, save, more;
     volca::Patch shown;
     juce::String hintTitle, hintText;
     int seenRevision = -1, seenLibrary = -1;

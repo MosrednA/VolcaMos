@@ -7,7 +7,9 @@ using namespace volca;
 namespace
 {
 const juce::String favourites { "Favourites" }, yours { "Yours" }, handsOff { "Hands off" }, own { "VolcaMos" }, foundOnline { "Found online" };
-constexpr int chipHeight = 24, searchWidth = 372, cardGap = 10, cardText = 42;
+constexpr int chipHeight = 22, chipGap = 4;
+
+constexpr float chipText = 13.0f;
 
 /** How many controls have to be set by hand. */
 void drawTurns (juce::Graphics& g, juce::Rectangle<float> mark, int turns, juce::Colour ink)
@@ -36,79 +38,6 @@ juce::String tagsOf (const Patch& p)
 }
 } // namespace
 
-/** One sound in the gallery. It keeps its own picture, so that walking through them draws only two again. */
-class Browser::Card : public juce::Component
-{
-public:
-    explicit Card (Browser& b) : browser (b) { setBufferedToImage (true); }
-    void show (int r, const Library::Entry& e, bool isChosen, bool isFavourite, int toTurn)
-    {
-        row = r;
-        if (patch == e.patch && maker == e.maker() && chosen == isChosen && favourite == isFavourite && turns == toTurn)
-            return;
-        patch = e.patch;
-        maker = e.maker();
-        chosen = isChosen;
-        favourite = isFavourite;
-        turns = toTurn;
-        setTitle (e.name());
-        repaint();
-    }
-    void paint (juce::Graphics& g) override
-    {
-        const auto& ink = browser.host.ink();
-        auto r = getLocalBounds().toFloat();
-        g.setColour (chosen ? theme::paper : over ? ink.plate.brighter (0.08f) : ink.plate);
-        g.fillRoundedRectangle (r, 6.0f);
-        auto text = r.removeFromBottom (static_cast<float> (cardText)).reduced (8.0f, 3.0f);
-        const auto picture = r.withTrimmedLeft (4.0f).withTrimmedRight (4.0f).withTrimmedTop (4.0f);
-        {
-            juce::Graphics::ScopedSaveState saved (g);
-            juce::Path frame;
-            frame.addRoundedRectangle (picture, 4.0f);
-            g.reduceClipRegion (frame);
-            drawPrint (g, picture, patch, false, false);
-        }
-        if (turns > 0)
-            drawTurns (g, juce::Rectangle<float> (19.0f, 19.0f).withPosition (picture.getRight() - 24.0f, picture.getY() + 5.0f), turns, ink.deep);
-        drawStar (g, text.removeFromRight (16.0f).withHeight (20.0f).getCentre(), favourite, chosen, ink);
-        g.setColour (chosen ? ink.deep : theme::paper);
-        g.setFont (theme::text (15.5f));
-        g.drawText (juce::String::fromUTF8 (patch.name.c_str()), text.removeFromTop (20.0f), juce::Justification::centredLeft, true);
-        g.setColour (chosen ? ink.deep.withAlpha (0.75f) : ink.quiet);
-        g.setFont (theme::text (13.0f, theme::Weight::medium));
-        g.drawText (maker == "VolcaMos" ? tagsOf (patch) : maker, text, juce::Justification::centredLeft, true);
-    }
-    void mouseDown (const juce::MouseEvent& e) override
-    {
-        if (e.mods.isPopupMenu())
-            browser.rowMenu (row);
-        else if (e.x > getWidth() - 28 && e.y > getHeight() - cardText)
-            browser.host.plugin.library->toggleFavourite (Patch (patch));
-        else
-            browser.choose (row);
-    }
-    void mouseEnter (const juce::MouseEvent&) override
-    {
-        over = true;
-        browser.hintRow (row);
-        repaint();
-    }
-    void mouseExit (const juce::MouseEvent&) override
-    {
-        over = false;
-        browser.host.hint ({}, {});
-        repaint();
-    }
-
-private:
-    Browser& browser;
-    Patch patch { Synth::keys };
-    juce::String maker;
-    int row = 0, turns = 0;
-    bool chosen = false, favourite = false, over = false;
-};
-
 Browser::Browser (Host& h)
     : host (h), list ("Sounds", this), tagsButton (h, "Tags", "Shows the tags, to narrow the list down to basses, dark sounds, echoes and so on. Key T."), open (h.plugin.library->tagsShown())
 {
@@ -127,104 +56,41 @@ Browser::Browser (Host& h)
     list.addMouseListener (this, true);
     addAndMakeVisible (search);
     addAndMakeVisible (list);
-    wall.setViewedComponent (&cardHolder, false);
-    wall.setScrollBarThickness (8);
-    wall.setScrollBarsShown (true, false);
-    wall.setWantsKeyboardFocus (false);
-    addChildComponent (wall);
-}
-
-Browser::~Browser() = default;
-
-void Browser::showGallery (bool b)
-{
-    if (gallery == b)
-        return;
-    gallery = b;
-    list.setVisible (! gallery);
-    wall.setVisible (gallery);
-    resized();
-    filter();
-}
-
-/** Six in a row, one card for each sound that is shown. */
-void Browser::placeCards()
-{
-    while (cards.size() > (gallery ? found.size() : 0))
-        cards.pop_back();
-    if (! gallery)
-        return;
-    const auto now = host.plugin.capture().name;
-    const int w = (wall.getWidth() - 14 - (columns - 1) * cardGap) / columns, h = w * 214 / 408 + cardText;
-    int chosen = -1;
-    for (int i = 0; i < count(); ++i)
-    {
-        if (i == static_cast<int> (cards.size()))
-        {
-            cards.push_back (std::make_unique<Card> (*this));
-            cardHolder.addAndMakeVisible (*cards.back());
-        }
-        const auto& e = entry (i);
-        auto& card = *cards[static_cast<size_t> (i)];
-        card.setBounds (i % columns * (w + cardGap), i / columns * (h + cardGap), w, h);
-        card.show (i, e, e.patch.name == now, host.plugin.library->isFavourite (e.patch), turnsShown (e.patch));
-        if (e.patch.name == now)
-            chosen = i;
-    }
-    cardHolder.setSize (wall.getWidth() - 8, juce::jmax (1, (count() + columns - 1) / columns * (h + cardGap)));
-    if (chosen != std::exchange (chosenCard, chosen))
-        showChosenCard();
-}
-
-void Browser::showChosenCard()
-{
-    if (chosenCard < 0)
-        return;
-    const auto card = cards[static_cast<size_t> (chosenCard)]->getBounds();
-    const int y = wall.getViewPositionY(), seen = wall.getViewHeight();
-    if (card.getY() < y)
-        wall.setViewPosition (0, card.getY());
-    else if (card.getBottom() > y + seen)
-        wall.setViewPosition (0, card.getBottom() - seen);
 }
 
 void Browser::resized()
 {
-    const int w = juce::jmin (searchWidth, getWidth());
-    search.setBounds (0, 0, w - 72, 36);
-    tagsButton.setBounds (w - 66, 0, 66, 36);
+    search.setBounds (0, 0, getWidth() - 72, 36);
+    tagsButton.setBounds (getWidth() - 66, 0, 66, 36);
     placeChips();
-    chosenCard = -1; // brings the present sound into sight
-    placeCards();
 }
 
 void Browser::placeChips()
 {
     chips.clear();
     over = -1;
-    int x = gallery ? searchWidth + 14 : 0, y = gallery ? 6 : 46; // the gallery has room for these beside the search
+    int x = 0, y = 44;
     const auto add = [&] (const juce::String& name, bool special)
     {
-        const int w = juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (14.0f), name)) + 18;
+        const int w = juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (chipText), name)) + 12;
         if (x + w > getWidth())
         {
             x = 0;
-            y = juce::jmax (46, y + chipHeight + 5);
+            y += chipHeight + chipGap;
         }
         chips.push_back ({ name, { x, y, w, chipHeight }, 0, special });
-        x += w + 5;
+        x += w + chipGap;
     };
     for (const auto& name : { handsOff, favourites, own, foundOnline, yours })
         add (name, true);
-    if (gallery)
+    if (open)
         x = getWidth(); // the tags start on a line of their own
     for (const auto& group : tagGroups())
         for (const auto* tag : group.tags)
             if (open || wanted.contains (tag))
                 add (tag, false);
-    y = juce::jmax (46, y + chipHeight + 10);
+    y += chipHeight + 8;
     list.setBounds (0, y, getWidth(), getHeight() - y);
-    wall.setBounds (list.getBounds());
 }
 
 bool Browser::fits (const Library::Entry& e, const juce::String& chip) const
@@ -275,7 +141,6 @@ void Browser::filter()
         if (entry (r).patch.name == now.name)
             list.selectRow (r);
     list.repaint();
-    placeCards();
     repaint();
 }
 
@@ -320,21 +185,10 @@ void Browser::step (int by)
     choose (at < 0 ? 0 : juce::jlimit (0, getNumRows() - 1, at + by));
 }
 
-void Browser::stepRow (int by)
-{
-    if (! gallery || chosenCard < 0)
-        return step (by);
-    const int last = count() - 1, to = chosenCard + by * columns;
-    if (to >= 0 && to <= last)
-        choose (to);
-    else if (to > last && chosenCard / columns < last / columns) // the last row is not full
-        choose (last);
-}
-
 bool Browser::keyPressed (const juce::KeyPress& k, juce::Component*)
 {
     if (k == juce::KeyPress::downKey || k == juce::KeyPress::upKey)
-        stepRow (k == juce::KeyPress::downKey ? 1 : -1);
+        step (k == juce::KeyPress::downKey ? 1 : -1);
     else if (k == juce::KeyPress::returnKey)
         host.plugin.play();
     else if (k == juce::KeyPress::escapeKey)
@@ -437,7 +291,7 @@ void Browser::paint (juce::Graphics& g)
         g.setColour (on ? theme::paper : i == over && some ? ink.plate.brighter (0.12f) : chip.special ? ink.deep : ink.plate);
         g.fillRoundedRectangle (r, 4.0f);
         g.setColour (on ? ink.deep : theme::paper.withAlpha (some ? 0.95f : 0.35f));
-        g.setFont (theme::text (14.0f));
+        g.setFont (theme::text (chipText));
         g.drawText (chip.name, r, juce::Justification::centred, false);
     }
     if (found.empty())

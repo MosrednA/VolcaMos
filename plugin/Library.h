@@ -4,9 +4,6 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
-/** The list of sounds, the knobs of the present one, or both. */
-enum class View { browse, tweak, both };
-
 /** VolcaMos's own sounds, the ones found online (Documents/VolcaMos/Found, put
     there by tools/found.py) and the user's (Documents/VolcaMos/Presets). Also what belongs to the user and not to a
     project: favourites, the window's size and how the synths stand right now.
@@ -51,9 +48,7 @@ public:
 
     double windowScale() const { return scale; }
     void setWindowScale (double);
-    /** What the window shows; a new window opens the way the last one was left. */
-    View view() const { return shownView; }
-    void setView (View);
+    /** Whether the tags are open; a new window opens the way the last one was left. */
     bool tagsShown() const { return tags; }
     void setTagsShown (bool);
 
@@ -85,7 +80,6 @@ private:
     juce::StringArray favourites;
     std::array<std::array<int, volca::maxHands>, volca::numSynths> hands;
     double scale = 0.0;
-    View shownView = View::both;
     bool tags = false;
     int changes = 0;
 };

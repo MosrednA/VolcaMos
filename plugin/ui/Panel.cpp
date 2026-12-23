@@ -6,9 +6,9 @@ using namespace volca;
 
 namespace
 {
-constexpr int margin = 24, listWidth = 372, gap = 10;
-constexpr int top = 78, bottom = Panel::height - 38, fullPicture = 408, fullHeight = 214;
-const juce::Rectangle<int> keysTab { 206, 14, 140, 44 }, bassTab { 350, 14, 140, 44 };
+constexpr int margin = 24, listWidth = 372, faceX = margin + listWidth + 28, faceWidth = Panel::width - margin - faceX;
+constexpr int top = 78, soundHeight = 214, pictureWidth = 408;
+const juce::Rectangle<int> keysTab { 206, 14, 164, 44 }, bassTab { 374, 14, 164, 44 };
 } // namespace
 
 //==============================================================================
@@ -263,16 +263,6 @@ Face::Face (Host& h)
     refresh();
 }
 
-void Face::showKnobs (bool b)
-{
-    knobsShown = b;
-    for (auto& k : knobs)
-        k->setVisible (b);
-    for (auto& s : selectors)
-        s.selector->setVisible (b);
-    tune.setVisible (b);
-}
-
 void Face::refresh()
 {
     for (auto& k : knobs)
@@ -320,6 +310,7 @@ void Face::resized()
         tune.setBounds (choices.removeFromLeft (130));
     }
 
+    constexpr int gap = 10;
     const int rowHeight = (r.getHeight() - gap * static_cast<int> (rows.size())) / static_cast<int> (rows.size());
     for (auto& row : rows)
     {
@@ -357,8 +348,6 @@ void Face::paint (juce::Graphics& g)
     };
     plate (getLocalBounds().removeFromTop (stripHeight));
     title (turns > 0 ? "Set these on the synth itself, then press Done" : "The synth stands right for this sound", { 14, 4, 420, 22 }, turns > 0 ? theme::hand : ink.quiet);
-    if (! knobsShown)
-        return;
     for (const auto& s : selectors)
         title (s.parameter->info.name, s.selector->getBounds().translated (2, -21).withHeight (20), ink.quiet);
     for (const auto& row : rows)
@@ -399,33 +388,28 @@ private:
 
 Panel::Panel (VolcaMosProcessor& p)
     : Host (p), browser (*this), sheet (*this), picture (std::make_unique<Picture> (*this)),
-      views (*this, "What you see", "Browse has every sound with its picture, Tweak the knobs of one sound, Both a list and the knobs. Keys 1, 2 and 3.", { "Browse", "Tweak", "Both" }),
       listen (*this, "Listen", "When the song stands still, a chosen sound plays a short pattern: never, once, or over and over while you turn knobs.", { "Off", "Once", "Loop" }),
       play (*this, "Play", "Plays the pattern again. Enter does the same.", Button::Kind::strong),
       channel (*this, "Ch", "The MIDI channel of this volca. Where REAPER sets the channel of the hardware output, that one counts."),
       send (*this, "Send all", "Sends every control again, for when a knob on the synth was turned by hand."),
-      previous (*this, "Previous", "The sound before this one in the list. Arrow up."), next (*this, "Next", "The next sound in the list. Arrow down."),
       dice (*this, "Roll", "A new sound that needs nothing turned by hand. Key R.", Button::Kind::strong), variation (*this, "Vary", "The same sound, a few steps to the side. Key V."),
       undo (*this, "Undo", "Back to the sound before. Ctrl+Z."), save (*this, "Save", "Name, note, pattern and tags of this sound, and keep it among yours. Key S."),
       more (*this, "More", "Redo, a new empty sound, favourite and delete."),
-      view (p.library->view()), shown (p.capture())
+      shown (p.capture())
 {
     setLookAndFeel (&look);
     setOpaque (true);
     setWantsKeyboardFocus (true);
-    views.onChoose = [this] (int i) { setView (static_cast<View> (i)); };
     listen.onChoose = [this] (int i) { plugin.setListen (static_cast<Listen> (i)); };
     play.onClick = [this] { plugin.isHeard() ? plugin.stopListening() : plugin.play(); };
     channel.onClick = [this] { channelMenu(); };
     send.onClick = [this] { plugin.sendAll(); };
-    previous.onClick = [this] { browser.step (-1); };
-    next.onClick = [this] { browser.step (1); };
     dice.onClick = [this] { plugin.roll(); };
     variation.onClick = [this] { plugin.vary(); };
     undo.onClick = [this] { plugin.undo(); };
     save.onClick = [this] { editSound(); };
     more.onClick = [this] { moreMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (more).withParentComponent (getTopLevelComponent())); };
-    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &views, &listen, &play, &channel, &send, &previous, &next, &dice, &variation, &undo, &save, &more })
+    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
         addAndMakeVisible (c);
     addChildComponent (sheet);
     setSize (width, height);
@@ -442,64 +426,25 @@ void Panel::showSynth()
     sheet.setVisible (false);
     face = std::make_unique<Face> (*this);
     addAndMakeVisible (*face);
-    resized();
-}
-
-void Panel::setView (View v)
-{
-    view = v;
-    plugin.library->setView (v);
-    resized();
+    face->setBounds (faceX, top + soundHeight + 10, faceWidth, height - top - soundHeight - 10 - 38);
+    repaint();
 }
 
 void Panel::resized()
 {
-    if (face == nullptr)
-        return;
-    const bool list = view != View::tweak, knobs = view != View::browse;
-    const int left = view == View::both ? margin + listWidth + 28 : margin, w = width - margin - left;
-    views.set (static_cast<int> (view));
-    browser.setVisible (list);
-    browser.showGallery (! knobs);
-    picture->setVisible (knobs);
-    face->showKnobs (knobs);
-    constexpr int buttonHeight = 34, buttonsWidth = 296;
-    const int soundHeight = list ? fullHeight : 134, pictureWidth = fullPicture * soundHeight / fullHeight; // more room for the knobs
-    int y = top + soundHeight - buttonHeight;
-    if (knobs)
-    {
-        browser.setBounds (margin, top, listWidth, bottom - top);
-        wordsArea = { left, top - 4, w - pictureWidth - 22, soundHeight - buttonHeight - 6 };
-        picture->setBounds (width - margin - pictureWidth, top, pictureWidth, soundHeight);
-        face->setBounds (left, top + soundHeight + gap, w, bottom - top - soundHeight - gap);
-    }
-    else
-    {
-        y = bottom - Face::stripHeight - gap - buttonHeight - 4;
-        wordsArea = { left, y - 6, w - buttonsWidth - 20, 46 };
-        browser.setBounds (left, top, w, y - 14 - top);
-        face->setBounds (left, bottom - Face::stripHeight, w, Face::stripHeight);
-    }
-    sheet.setBounds (left, top, w, 372);
-    int x = knobs ? left : left + w - buttonsWidth;
-    for (auto* b : { &previous, &next })
-    {
-        b->setVisible (! list); // the list itself does this
-        b->setBounds (x, y, 76, buttonHeight);
-        x += list ? 0 : 80;
-    }
-    x += list ? 0 : 16;
-    for (auto* b : { &dice, &variation, &undo, &save, &more })
-    {
-        b->setBounds (x, y, 56, buttonHeight);
-        x += 60;
-    }
+    browser.setBounds (margin, top, listWidth, height - top - 38);
+    picture->setBounds (width - margin - pictureWidth, top, pictureWidth, soundHeight);
+    sheet.setBounds (faceX, top, faceWidth, 372);
     send.setBounds (width - margin - 82, 20, 82, 32);
     channel.setBounds (width - margin - 82 - 64, 20, 58, 32);
     play.setBounds (width - margin - 82 - 64 - 82, 20, 64, 32);
     listen.setBounds (width - margin - 82 - 64 - 82 - 176, 20, 170, 32);
-    views.setBounds (508, 20, 176, 32);
-    repaint();
+    int x = faceX;
+    for (auto* b : { &dice, &variation, &undo, &save, &more })
+    {
+        b->setBounds (x, top + soundHeight - 34, 56, 34);
+        x += 60;
+    }
 }
 
 void Panel::refresh()
@@ -595,31 +540,7 @@ void Panel::paint (juce::Graphics& g)
 
     // The sound
     const auto name = juce::String::fromUTF8 (shown.name.c_str());
-    if (view == View::browse)
-        paintLine (g, name);
-    else
-        paintWords (g, name);
-    paintHint (g);
-}
-
-/** The sound in one line, under the gallery. */
-void Panel::paintLine (juce::Graphics& g, const juce::String& name)
-{
-    auto r = wordsArea;
-    auto first = r.removeFromTop (26);
-    g.setColour (theme::paper);
-    g.setFont (theme::display (20.0f));
-    g.drawText (name, first, juce::Justification::centredLeft, true);
-    first.removeFromLeft (juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::display (20.0f), name)) + 14);
-    paintCredits (g, first.withTrimmedTop (3), name, juce::Justification::centredLeft);
-    g.setColour (theme::paper.withAlpha (0.92f));
-    g.setFont (theme::text (15.0f, theme::Weight::medium));
-    g.drawText (juce::String::fromUTF8 (shown.note.c_str()), r, juce::Justification::centredLeft, true);
-}
-
-void Panel::paintWords (juce::Graphics& g, const juce::String& name)
-{
-    auto words = wordsArea;
+    juce::Rectangle<int> words (faceX, top - 4, faceWidth - pictureWidth - 22, soundHeight - 40);
     g.setColour (theme::paper);
     const float size = juce::GlyphArrangement::getStringWidth (theme::display (30.0f), name) > static_cast<float> (words.getWidth()) * 1.7f ? 24.0f : 30.0f;
     g.setFont (theme::display (size));
@@ -630,41 +551,31 @@ void Panel::paintWords (juce::Graphics& g, const juce::String& name)
     layout.createLayout (text, static_cast<float> (words.getWidth()));
     layout.draw (g, words.toFloat());
     words.removeFromTop (juce::roundToInt (layout.getHeight()) + 6);
-    g.setColour (theme::paper.withAlpha (0.92f));
-    g.setFont (theme::text (15.5f, theme::Weight::medium));
-    if (! shown.note.empty())
-        g.drawFittedText (juce::String::fromUTF8 (shown.note.c_str()), words.removeFromTop (40), juce::Justification::topLeft, 2, 1.0f);
-    paintCredits (g, words.removeFromTop (20), name, juce::Justification::topLeft);
-}
-
-/** Who made it, its tags, and whether it was changed. */
-void Panel::paintCredits (juce::Graphics& g, juce::Rectangle<int> credits, const juce::String& name, juce::Justification where)
-{
     juce::StringArray tags;
     for (const auto& t : shown.tags)
         tags.add (juce::String (t));
     g.setColour (theme::paper.withAlpha (0.92f));
+    g.setFont (theme::text (15.5f, theme::Weight::medium));
+    if (! shown.note.empty())
+        g.drawFittedText (juce::String::fromUTF8 (shown.note.c_str()), words.removeFromTop (40), juce::Justification::topLeft, 2, 1.0f);
     g.setFont (theme::text (14.0f));
+    auto credits = words.removeFromTop (20);
     if (const auto* e = plugin.library->find (shown.synth, name); e != nullptr || ! shown.maker.empty()) // a varied sound still has its maker
     {
         const auto maker = "by " + (shown.maker.empty() ? e->isUser() ? juce::String ("you") : e->maker() : juce::String::fromUTF8 (shown.maker.c_str()));
-        g.drawText (maker, credits, where, true);
+        g.drawText (maker, credits, juce::Justification::topLeft, true);
         credits.removeFromLeft (juce::roundToInt (juce::GlyphArrangement::getStringWidth (theme::text (14.0f), maker)) + 12);
     }
-    g.setColour (ink().quiet);
-    g.drawText (tags.joinIntoString ("  ") + (edited ? "   (changed)" : ""), credits, where, true);
-}
+    g.setColour (i.quiet);
+    g.drawText (tags.joinIntoString ("  ") + (edited ? "   (changed)" : ""), credits, juce::Justification::topLeft, true);
 
-/** The line at the bottom. */
-void Panel::paintHint (juce::Graphics& g)
-{
-    const auto& i = ink();
+    // The line at the bottom
     const juce::Rectangle<int> line (margin, height - 34, width - 2 * margin, 28);
     g.setFont (theme::text (14.5f));
     if (hintTitle.isEmpty())
     {
         g.setColour (i.quiet);
-        g.drawText (juce::String (view == View::browse ? "Arrows" : "Up and down") + ": next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   1, 2, 3: browse, tweak, both.   Ctrl+Z: undo.", line, juce::Justification::centredLeft, false);
+        g.drawText ("Up and down: next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   Ctrl+Z: undo.", line, juce::Justification::centredLeft, false);
         return;
     }
     g.setColour (theme::paper);
@@ -701,10 +612,8 @@ bool Panel::keyPressed (const juce::KeyPress& k)
         return k == juce::KeyPress::escapeKey;
     }
     const bool plain = ! k.getModifiers().isAnyModifierKeyDown();
-    if (k == juce::KeyPress::downKey) browser.stepRow (1);
-    else if (k == juce::KeyPress::upKey) browser.stepRow (-1);
-    else if (view == View::browse && k == juce::KeyPress::rightKey) browser.step (1);
-    else if (view == View::browse && k == juce::KeyPress::leftKey) browser.step (-1);
+    if (k == juce::KeyPress::downKey) browser.step (1);
+    else if (k == juce::KeyPress::upKey) browser.step (-1);
     else if (k == juce::KeyPress::returnKey) plugin.play();
     else if (k == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0)) plugin.undo();
     else if (k == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0)) plugin.redo();
@@ -713,7 +622,6 @@ bool Panel::keyPressed (const juce::KeyPress& k)
     else if (plain && letter == 'n') plugin.startNew();
     else if (plain && letter == 's') editSound();
     else if (plain && letter == 't') browser.showTags (! browser.tagsShown());
-    else if (plain && letter >= '1' && letter <= '3') setView (static_cast<View> (letter - '1'));
     else return false; // the rest is the host's: space plays the song
     return true;
 }

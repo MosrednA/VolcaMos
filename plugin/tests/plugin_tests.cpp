@@ -596,116 +596,36 @@ TEST_CASE ("The save sheet saves, renames, copies and replaces, and leaves other
     CHECK (mine() == "Three");
 }
 
-TEST_CASE ("The window shows the list, the knobs or both, and opens as it was left")
+TEST_CASE ("Nothing in the window covers another, and the tags open as they were left")
 {
     Library::useRoot (juce::File::createTempFile ("volcamos"));
     Track t;
-    const auto facesShown = [] (Panel& panel)
-    {
-        int knobs = 0;
-        for (auto* c : panel.getChildren())
-            if (auto* face = dynamic_cast<Face*> (c))
-                for (auto* k : face->getChildren())
-                    knobs += k->isVisible() && dynamic_cast<Knob*> (k) != nullptr ? 1 : 0;
-        return knobs;
-    };
-    const auto inside = [] (Panel& panel)
-    {
-        std::vector<juce::Component*> shown;
-        for (auto* c : panel.getChildren())
-            if (c->isVisible())
-                shown.push_back (c);
-        for (size_t i = 0; i < shown.size(); ++i)
-        {
-            INFO (shown[i]->getTitle());
-            CHECK_FALSE (shown[i]->getBounds().isEmpty());
-            CHECK (panel.getLocalBounds().contains (shown[i]->getBounds()));
-            for (size_t j = i + 1; j < shown.size(); ++j)
-            {
-                INFO (shown[j]->getTitle());
-                CHECK_FALSE (shown[i]->getBounds().intersects (shown[j]->getBounds()));
-            }
-        }
-    };
     {
         Editor editor (t.plugin);
         auto& panel = editor.panel;
-        CHECK (panel.browser.isVisible()); // both, to begin with
-        CHECK (facesShown (panel) == 14);
-        CHECK_FALSE (panel.browser.tagsShown());
         for (const auto s : { Synth::keys, Synth::bass })
         {
             t.plugin.setSynth (s);
             panel.refresh();
-            const int all = s == Synth::keys ? 14 : 11;
-            for (const char key : { '1', '2', '3', '2', '1' })
-            {
-                INFO (key);
-                CHECK (panel.keyPressed (juce::KeyPress (key, 0, static_cast<juce::juce_wchar> (key))));
-                CHECK (panel.browser.isVisible() == (key != '2'));
-                CHECK (facesShown (panel) == (key == '1' ? 0 : all));
-                inside (panel);
-            }
+            std::vector<juce::Component*> shown;
+            for (auto* c : panel.getChildren())
+                if (c->isVisible())
+                    shown.push_back (c);
+            for (size_t i = 0; i < shown.size(); ++i)
+                for (size_t j = 0; j < shown.size(); ++j)
+                {
+                    INFO (shown[i]->getTitle() << " and " << shown[j]->getTitle());
+                    CHECK (panel.getLocalBounds().contains (shown[i]->getBounds()));
+                    CHECK ((i == j || ! shown[i]->getBounds().intersects (shown[j]->getBounds())));
+                }
         }
-        panel.keyPressed (juce::KeyPress ('2', 0, '2'));
-        const auto before = t.plugin.capture().name; // the arrows work without the list
-        panel.keyPressed (juce::KeyPress (juce::KeyPress::downKey));
-        CHECK (t.plugin.capture().name != before);
-        panel.keyPressed (juce::KeyPress ('1', 0, '1'));
-        panel.keyPressed (juce::KeyPress ('t', 0, 't'));
+        CHECK_FALSE (panel.browser.tagsShown());
+        CHECK (panel.keyPressed (juce::KeyPress ('t', 0, 't')));
         CHECK (panel.browser.tagsShown());
     }
-    CHECK (t.plugin.library->view() == View::browse);
-    CHECK (Library().view() == View::browse); // from disk
-    CHECK (Library().tagsShown());
+    CHECK (Library().tagsShown()); // from disk
     Editor again (t.plugin);
     CHECK (again.panel.browser.tagsShown());
-    CHECK (facesShown (again.panel) == 0);
-}
-
-TEST_CASE ("The gallery keeps the chosen sound in sight and the arrows walk through it")
-{
-    Library::useRoot (juce::File::createTempFile ("volcamos"));
-    Track t;
-    t.plugin.load (factory (Synth::keys, "Two-Headed Dog")); // far down
-    Editor editor (t.plugin);
-    auto& panel = editor.panel;
-    const auto press = [&] (int code) { panel.keyPressed (juce::KeyPress (code)); panel.refresh(); };
-    const auto row = [&]
-    {
-        juce::Viewport* wall = nullptr;
-        for (auto* c : panel.browser.getChildren())
-            if (auto* v = dynamic_cast<juce::Viewport*> (c); v != nullptr && v->isVisible() && v->getViewedComponent() != nullptr && v->getViewedComponent()->getNumChildComponents() > 1)
-                wall = v;
-        REQUIRE (wall != nullptr);
-        const auto& cards = wall->getViewedComponent()->getChildren();
-        for (int i = 0; i < cards.size(); ++i)
-            if (cards[i]->getTitle() == juce::String (t.plugin.capture().name))
-            {
-                CHECK (wall->getViewArea().contains (cards[i]->getBounds()));
-                return i;
-            }
-        FAIL ("not in the gallery");
-        return -1;
-    };
-    panel.keyPressed (juce::KeyPress ('1', 0, '1'));
-    panel.refresh();
-    const int start = row();
-    CHECK (start > 24);
-    press (juce::KeyPress::upKey);
-    CHECK (row() == start - 6);
-    press (juce::KeyPress::rightKey);
-    CHECK (row() == start - 5);
-    press (juce::KeyPress::leftKey);
-    press (juce::KeyPress::downKey);
-    CHECK (row() == start);
-    for (int i = 0; i < 12; ++i)
-        press (juce::KeyPress::upKey);
-    CHECK (row() < 6); // stops in the first row
-    panel.keyPressed (juce::KeyPress ('3', 0, '3'));
-    panel.keyPressed (juce::KeyPress ('1', 0, '1'));
-    panel.refresh();
-    CHECK (row() < 6);
 }
 
 TEST_CASE ("A sound shows how much to set by hand once the plugin knows how the synth stands")
