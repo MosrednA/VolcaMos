@@ -15,6 +15,7 @@ import struct
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import soundfile as sf
@@ -54,9 +55,25 @@ def state() -> bytes:
     return struct.pack("<II", 0x21324356, len(text)) + text + b"\0"
 
 
-def project(out: Path) -> str:
-    # 960 ticks a beat at 120: two notes and two controllers, all on channel 2.
-    midi = ["E 480 91 3c 63", "E 0 b1 01 21", "E 480 81 3c 00", "E 0 b1 2c 0c", "E 960 91 40 50", "E 480 81 40 00", "E 480 b1 7b 00"]
+def scenes() -> bytes:
+    """Three scenes in the volca keys: Octave at 32', 8' and 4', and Cutoff at 11, 22 and 33."""
+    sound = "volcamos 1&#10;synth keys&#10;octave {}&#39;&#10;cutoff {}&#10;"
+    kept = "".join(f'<scene synth="keys" number="{n}">{sound.format(octave, n * 11)}</scene>' for n, octave in ((1, 32), (2, 8), (3, 4)))
+    text = f'<?xml version="1.0" encoding="UTF-8"?> <VolcaMos synth="keys" chosen="1" listen="1" scene="1"><keys channel="2">{sound.format(32, 11)}</keys>{kept}</VolcaMos>'.encode()
+    return struct.pack("<II", 0x21324356, len(text)) + text + b"\0"
+
+
+# 960 ticks a beat at 120: two notes and two controllers, all on channel 2.
+SONG = ["E 480 91 3c 63", "E 0 b1 01 21", "E 480 81 3c 00", "E 0 b1 2c 0c", "E 960 91 40 50", "E 480 81 40 00", "E 480 b1 7b 00"]
+CUTOFF = (6, 1.5, 0.787402)
+# CC 20 chooses scene 2 at 0.5 s, on another channel, with a note right behind it; the parameter Scene goes to 3 at 1.25 s.
+SCENES = ["E 480 91 3c 63", "E 240 81 3c 00", "E 240 b0 14 02", "E 10 91 3c 63", "E 470 81 3c 00", "E 0 b0 14 02", "E 1200 91 3c 63", "E 240 81 3c 00", "E 480 b1 7b 00"]
+SCENE = (28, 1.25, 0.1875)
+
+
+def project(out: Path, midi: list[str], automation: tuple[int, float, float], plugin_state: bytes) -> str:
+    index, when, value = automation
+    start = 0.25 if automation is CUTOFF else 0.0625
     return f"""<REAPER_PROJECT 0.1 "7.0/win64" 0
   TEMPO 120 4 4
   SAMPLERATE 48000 1 0
@@ -76,15 +93,15 @@ def project(out: Path) -> str:
       SHOW 0
       BYPASS 0 0 0
       <VST "VST3: VolcaMos (MosrednA)" VolcaMos.vst3 0 "" {NUMBER}{{{GUID}}} ""
-{chunk(state())}
+{chunk(plugin_state)}
       >
-      <PARMENV 6 0 1 0.5
+      <PARMENV {index} 0 1 0.5
         ACT 1 -1
         VIS 0 1 1
         ARM 0
         DEFSHAPE 1 -1 -1
-        PT 0 0.25 1
-        PT 1.5 0.787402 1
+        PT 0 {start} 1
+        PT {when} {value} 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -131,24 +148,45 @@ def main() -> int:
     # it one that has run before.
     shutil.copy(Path(os.environ["APPDATA"]) / "REAPER/reaper-install-rev.txt", config)
     (config / "reaper.ini").write_text(f"[REAPER]\nvstpath64={work / 'vst'}\nvstfullstate=49989\nerrnowarn=65535\nverchk=0\n[audioconfig]\nmode=4\n")
-    out, rpp = work / "out.wav", work / "route.rpp"
-    rpp.write_text(project(out))
     began = time.time()
+    HiddenProcess(["cmd.exe", "/c", "exit"])  # makes the invisible desktop before two threads want it
+    shutil.copytree(config, work / "cfg2")
+    jobs = [("song", config, project(work / "song.wav", SONG, CUTOFF, state())), ("scenes", work / "cfg2", project(work / "scenes.wav", SCENES, SCENE, scenes()))]
+    with ThreadPoolExecutor(2) as pool:
+        events, played = pool.map(lambda job: render(work, *job), jobs)
+    print(f"rendered in {time.time() - began:.1f} s")
+    ccs = [e for e in events if e[1] == 0xB1]
+    checks = song_checks(events, ccs) | scene_checks(played)
+    for what, good in checks.items():
+        print("ok   " if good else "FAIL ", what)
+    if '--keep' in sys.argv:
+        print(work)
+    else:
+        shutil.rmtree(work, ignore_errors=True)
+    return 0 if all(checks.values()) else 1
+
+
+Event = tuple[float, int, int, int]
+
+
+def render(work: Path, name: str, config: Path, text: str) -> list[Event]:
+    rpp = work / f"{name}.rpp"
+    rpp.write_text(text)
     run(config, rpp)
     if "Programs" in (config / "reaper.ini").read_text(errors="replace"):
         raise SystemExit("REAPER put the installed plugins back in its path, so this says nothing about the build.")
-    print(f"rendered in {time.time() - began:.1f} s")
-
-    audio, rate = sf.read(out)
+    audio, rate = sf.read(work / f"{name}.wav")
     events = []
     for i in range(len(audio)):
         if audio[i, 0] > 0:
             data = round(audio[i, 1] * 16384)
             events.append((i / rate, round(audio[i, 0] * 256), data >> 7, data & 127))
-    for t, status, a, b in events:
-        print(f"  {t:8.4f} s  {status:02x} {a:3d} {b:3d}")
-    ccs = [e for e in events if e[1] == 0xB1]
-    checks = {
+    print(name + "\n" + "\n".join(f"  {t:8.4f} s  {status:02x} {a:3d} {b:3d}" for t, status, a, b in events))
+    return events
+
+
+def song_checks(events: list[Event], ccs: list[Event]) -> dict[str, bool]:
+    return {
         "two notes in, two notes out": sum(1 for e in events if e[1] == 0x91) == 2 and sum(1 for e in events if e[1] == 0x81) == 2,
         "Octave at 16' plays them an octave lower": [e[2] for e in events if e[1] in (0x91, 0x81)] == [48, 48, 52, 52],
         "nothing on another channel": all(e[1] & 15 == 1 for e in events),
@@ -158,13 +196,18 @@ def main() -> int:
         "the plugin does not answer a CC from the MIDI item": sum(1 for e in ccs if e[2] == 44) == 3,
         "a CC from the MIDI item passes": any(e[2:] == (1, 33) for e in ccs),
     }
-    for what, good in checks.items():
-        print("ok   " if good else "FAIL ", what)
-    if '--keep' in sys.argv:
-        print(work)
-    else:
-        shutil.rmtree(work, ignore_errors=True)
-    return 0 if all(checks.values()) else 1
+
+
+def scene_checks(events: list[Event]) -> dict[str, bool]:
+    ccs = [e for e in events if e[1] == 0xB1]
+    cutoff = [(round(e[0], 2), e[3]) for e in ccs if e[2] == 44]
+    return {
+        "a CC in the MIDI item chooses a scene": any(v == 22 and 0.5 <= t < 0.52 for t, v in cutoff),
+        "the note right behind it has the scene's octave": [e[2] for e in events if e[1] == 0x91] == [36, 60, 72],
+        "automation chooses a scene": any(v == 33 and 1.24 <= t < 1.27 for t, v in cutoff),
+        "each scene goes out whole, and once": [sum(1 for e in ccs if a <= e[0] < b) for a, b in ((0, 0.45), (0.45, 1.2), (1.2, 2))] == [16, 16, 16],
+        "the CC that chooses stays behind": all(e[2] != 20 for e in events if e[1] & 0xF0 == 0xB0),
+    }
 
 
 if __name__ == "__main__":

@@ -108,5 +108,27 @@ private:
     float from = 0.0f;
 };
 
+/** The scenes of this volca in a row: the sounds a clip can choose. */
+class SceneRow : public juce::Component
+{
+public:
+    explicit SceneRow (Host& h) : host (h) { setTitle ("Scenes"); }
+    void paint (juce::Graphics&) override;
+    void mouseMove (const juce::MouseEvent& e) override { point (at (e.x)); }
+    void mouseExit (const juce::MouseEvent&) override { point (0); }
+    void mouseDown (const juce::MouseEvent&) override;
+    juce::PopupMenu menu (int number);
+    void refresh();
+    juce::Rectangle<int> cell (int number) const;
+    static juce::String help (const std::optional<volca::Patch>&, int number);
+
+private:
+    int at (int x) const;
+    void point (int number);
+    Host& host;
+    std::array<std::optional<volca::Patch>, numScenes> shown;
+    int now = 0, over = 0;
+};
+
 /** The head of a knob, pointing. `turn` is from 0 to 1 over ten hours. */
 void drawKnob (juce::Graphics&, juce::Rectangle<float>, float turn, float arcFrom, juce::Colour head, juce::Colour ink, juce::Colour track);

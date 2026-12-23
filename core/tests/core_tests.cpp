@@ -116,7 +116,7 @@ TEST_CASE ("A whole preset goes out once, at half the speed of the cable")
         sender.prepare (rate);
         std::vector<Sent> sent;
         for (long long at = 0; at < 48000; at += block)
-            sender.process (info (p.synth), allCCs (p), {}, block, [&] (int i, int cc, int v) { CHECK (i < block); sent.push_back ({ at + i, cc, v }); });
+            sender.process (info (p.synth), allCCs (p), {}, 0, block, [&] (int i, int cc, int v) { CHECK (i < block); sent.push_back ({ at + i, cc, v }); });
         REQUIRE (sent.size() == static_cast<size_t> (keys::count));
         CHECK (sender.isIdle());
         for (size_t i = 1; i < sent.size(); ++i)
@@ -131,7 +131,7 @@ TEST_CASE ("Only what changed is sent")
     Sender sender;
     sender.prepare (rate);
     int count = 0, last = -1;
-    const auto run = [&] { for (int i = 0; i < 100; ++i) sender.process (info (p.synth), allCCs (p), {}, 64, [&] (int, int cc, int v) { ++count; last = cc * 1000 + v; }); };
+    const auto run = [&] { for (int i = 0; i < 100; ++i) sender.process (info (p.synth), allCCs (p), {}, 0, 64, [&] (int, int cc, int v) { ++count; last = cc * 1000 + v; }); };
     run();
     count = 0;
     run();
@@ -140,6 +140,29 @@ TEST_CASE ("Only what changed is sent")
     run();
     CHECK (count == 1);
     CHECK (last == 44099);
+}
+
+TEST_CASE ("Another sound in the middle of the song: what differs goes first, and not too early")
+{
+    Patch p (Synth::keys);
+    Sender sender;
+    sender.prepare (rate);
+    std::vector<Sent> sent;
+    const auto run = [&] (int earliest) { sender.process (info (p.synth), allCCs (p), {}, earliest, 4800, [&] (int i, int cc, int v) { sent.push_back ({ i, cc, v }); }); };
+    run (0);
+    sent.clear();
+    p.value[keys::cutoff] = 99;
+    p.value[keys::delayTime] = 3;
+    sender.repeat();
+    run (1000);
+    REQUIRE (sent.size() == static_cast<size_t> (keys::count)); // each once
+    CHECK (sent[0].at == 1000);
+    CHECK (std::set<int> { sent[0].cc, sent[1].cc } == std::set<int> { 44, 52 });
+    std::set<int> all;
+    for (const auto& s : sent)
+        all.insert (s.cc);
+    CHECK (all.size() == static_cast<size_t> (keys::count));
+    CHECK (sender.isIdle());
 }
 
 TEST_CASE ("No CC goes out just before or on top of a note")
@@ -159,7 +182,7 @@ TEST_CASE ("No CC goes out just before or on top of a note")
                 busy.push_back (i);
             for (const int b : busy)
                 notes.push_back (at + b);
-            sender.process (info (p.synth), allCCs (p), busy, 256, [&] (int i, int cc, int v) { sent.push_back ({ at + i, cc, v }); });
+            sender.process (info (p.synth), allCCs (p), busy, 0, 256, [&] (int i, int cc, int v) { sent.push_back ({ at + i, cc, v }); });
         }
         CHECK (sent.size() == static_cast<size_t> (bass::count));
         for (const auto& s : sent)

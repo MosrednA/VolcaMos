@@ -56,6 +56,10 @@ int main (int argc, char** argv)
     check (cutoff == 1, "the knob comes out as CC 44 on channel 2");
     check (notes == 1, "a note passes through once, in its place");
     check (wheel == 1, "a controller passes through");
+    juce::StringArray names;
+    for (auto* p : plugin->getParameters())
+        names.add (p->getName (64));
+    check (names.indexOf ("Scene") == 28, "Scene comes after the controls of both volcas");
     check (juce::exactlyEqual (audio.getSample (0, 100), 0.25f) && juce::exactlyEqual (audio.getSample (1, 100), -0.5f), "audio passes through");
     plugin->releaseResources();
     return failures == 0 ? 0 : 1;

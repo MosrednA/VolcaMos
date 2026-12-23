@@ -15,6 +15,9 @@ public:
 
     int get() const { return value.load (std::memory_order_relaxed); }
     void set (int v) { setValueNotifyingHost (toNorm (v)); }
+    /** Without telling the host. What the host itself caused, a clip or a project that opens, may not go back to it
+        as an edit: Live writes that over the automation, or stops the automation. */
+    void setQuietly (int v) { value.store (v, std::memory_order_relaxed); }
     float toNorm (int v) const { return static_cast<float> (v) / static_cast<float> (info.last()); }
 
     float getValue() const override { return toNorm (get()); }
@@ -33,13 +36,41 @@ private:
     std::atomic<int> value;
 };
 
+/** Sounds in the project that the song can choose: with this parameter, or with a CC in a clip. */
+inline constexpr int numScenes = 16, sceneCC = 20;
+
+/** The scene that plays, from 1; 0 when the sound is not one of them. */
+class SceneParameter : public juce::AudioProcessorParameterWithID
+{
+public:
+    SceneParameter();
+
+    int get() const { return value.load(); }
+    /** The scene the host asked for since the last time, or 0. */
+    int takeRequest() { return request.exchange (0); }
+    /** Says which one it is, without choosing it. */
+    void setQuietly (int scene) { value.store (scene); }
+    void show (int scene);
+
+    float getValue() const override { return static_cast<float> (get()) / numScenes; }
+    void setValue (float) override;
+    float getDefaultValue() const override { return 0.0f; }
+    int getNumSteps() const override { return numScenes + 1; }
+    bool isDiscrete() const override { return true; }
+    juce::String getText (float, int) const override;
+    float getValueForText (const juce::String&) const override;
+
+private:
+    std::atomic<int> value { 0 }, request { 0 };
+};
+
 /** What the user writes with a sound. */
 struct Label { juce::String name, note; std::vector<std::string> tags; std::string play; };
 
 /** When a sound is chosen and the host stands still, a pattern plays it. */
 enum class Listen { off, once, loop };
 
-class VolcaMosProcessor : public juce::AudioProcessor
+class VolcaMosProcessor : public juce::AudioProcessor, private juce::Timer
 {
 public:
     VolcaMosProcessor();
@@ -96,6 +127,16 @@ public:
     /** The same, in the place of one the user has. */
     juce::String saveOver (const Library::Entry&, const Label&);
 
+    // Scenes, from 1: sounds kept in the project, for each volca its own
+    int scene() const { return sceneParameter->get(); }
+    std::optional<volca::Patch> sceneSound (int number) const;
+    void chooseScene (int number);
+    /** Puts the present sound there. */
+    void keepScene (int number);
+    void clearScene (int number);
+    /** Gives the window the name and hands of what the audio thread chose. */
+    void followScene();
+
     // Hearing it
     Listen listen() const { return static_cast<Listen> (listening.load()); }
     void setListen (Listen);
@@ -118,14 +159,27 @@ private:
     volca::Patch capture (volca::Synth) const;
     volca::Patch labelled (const Label&) const;
     void apply (const volca::Patch&, bool withExpression);
+    void restore (const volca::Patch&);
+    void describe (const volca::Patch&);
+    void load (const volca::Patch&, int sceneNumber);
+    void setScene (volca::Synth, int number, const std::optional<volca::Patch>&);
+    void timerCallback() override { followScene(); }
+    /** On the audio thread; false when there is nothing in it. */
+    bool enterScene (int number);
     bool travel (std::vector<volca::Patch>& from, std::vector<volca::Patch>& to);
     template <typename Emit>
     void adoptTarget (Emit&&);
-    /** Puts the notes of the track in the register of the sound. */
-    void moveNotes (juce::MidiBuffer&, int semitones);
+    int semitones (volca::Synth) const;
+    /** Puts the notes of the track in the register of the sound. Returns where a CC chose a scene, or 0. */
+    int takeTrack (juce::MidiBuffer&, bool withScenes);
 
     std::array<std::vector<Parameter*>, volca::numSynths> list;
+    SceneParameter* sceneParameter = nullptr;
     mutable juce::CriticalSection soundLock;
+    /** The numbers are there a second time for the audio thread, which cannot wait. */
+    struct Scene { std::optional<volca::Patch> sound; std::array<std::atomic<int>, volca::maxControls> value {}; std::atomic<bool> filled { false }; };
+    std::array<std::array<Scene, numScenes>, volca::numSynths> scenes;
+    std::atomic<int> entered { 0 }; ///< what followScene has to tell
     /** Names, tags and hand positions; for the numbers, what they were when loaded. */
     std::array<volca::Patch, volca::numSynths> loaded { volca::Patch (volca::Synth::keys), volca::Patch (volca::Synth::bass) };
     std::array<std::array<int, volca::maxHands>, volca::numSynths> wantedHands;

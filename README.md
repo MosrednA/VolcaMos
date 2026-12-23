@@ -16,6 +16,7 @@ A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is 
 - **Roll** the dice for a new sound, or **Vary** the one you have. Undo takes everything back.
 - **Make your own.** Start empty or from any sound, then save it with a name, a note, a pattern and tags.
 - **Automate everything.** Each control that takes MIDI is a host parameter. The project remembers the sound and sends it again when it opens and when the song starts.
+- **Scenes.** Put up to 16 sounds for each volca in your project and let a clip choose them: one sound for the verse, another for the chorus. [How that works](#scenes)
 - **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned. From then on, a number in a yellow circle says how many controls a sound needs set differently. Point at the sound to read which.
 
 ## The picture is the sound
@@ -101,6 +102,17 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | Ctrl+Z, Ctrl+Y | undo, redo |
 
 The **More** button has redo, a new empty sound, favourite and delete.
+
+## Scenes
+
+The row under the picture holds 16 sounds for each volca. They are saved with your project.
+
+- **Click an empty one** to put the present sound there. Click a filled one to choose it.
+- **Right-click** to put another sound in it, or to empty it.
+- **From a clip or MIDI item:** CC 20 with the number of the scene as its value, 1 to 16. In Ableton Live that is an envelope in the clip: MIDI Ctrl, then 20.
+- **With automation:** the parameter **Scene**.
+
+A whole sound takes 30 ms to send, and what differs goes first. For a clean start, put the change just before the first note. What only a hand can set does not change along, so sounds that agree on the yellow controls go best together.
 
 ## More sounds
 

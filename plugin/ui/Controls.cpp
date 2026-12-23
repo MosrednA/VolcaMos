@@ -1,5 +1,7 @@
 #include "Controls.h"
 
+#include "Print.h"
+
 using namespace volca;
 
 void drawKnob (juce::Graphics& g, juce::Rectangle<float> r, float turn, float arcFrom, juce::Colour head, juce::Colour ink, juce::Colour track)
@@ -202,4 +204,114 @@ void HandControl::mouseDrag (const juce::MouseEvent& e)
 {
     if (info.choices.empty())
         change (juce::roundToInt (from + static_cast<float> (e.getDistanceFromDragStartX() - e.getDistanceFromDragStartY()) * 0.12f));
+}
+
+//==============================================================================
+namespace { constexpr int sceneLabel = 58, sceneGap = 4; }
+
+juce::Rectangle<int> SceneRow::cell (int number) const
+{
+    const float step = static_cast<float> (getWidth() - sceneLabel + sceneGap) / numScenes;
+    const int x = juce::roundToInt (step * static_cast<float> (number - 1)), next = juce::roundToInt (step * static_cast<float> (number));
+    return { sceneLabel + x, 0, next - x - sceneGap, getHeight() };
+}
+
+int SceneRow::at (int x) const
+{
+    for (int n = 1; n <= numScenes; ++n)
+        if (const auto c = cell (n); x >= c.getX() && x < c.getRight())
+            return n;
+    return 0;
+}
+
+juce::String SceneRow::help (const std::optional<volca::Patch>& sound, int number)
+{
+    const auto how = "CC " + juce::String (sceneCC) + " with value " + juce::String (number) + " in a clip, or the parameter Scene, chooses it.";
+    return sound ? juce::String::fromUTF8 (sound->name.c_str()) + ". " + how + " Right-click to change it."
+                 : "Empty. Click to put this sound here. " + how;
+}
+
+void SceneRow::point (int number)
+{
+    if (over == number)
+        return;
+    over = number;
+    number == 0 ? host.hint ({}, {}) : host.hint ("Scene " + juce::String (number), help (shown[static_cast<size_t> (number - 1)], number));
+    repaint();
+}
+
+void SceneRow::refresh()
+{
+    bool changed = std::exchange (now, host.plugin.scene()) != host.plugin.scene();
+    for (int n = 1; n <= numScenes; ++n)
+        if (auto sound = host.plugin.sceneSound (n); sound != shown[static_cast<size_t> (n - 1)])
+        {
+            shown[static_cast<size_t> (n - 1)] = std::move (sound);
+            changed = true;
+        }
+    if (changed)
+        repaint();
+}
+
+juce::PopupMenu SceneRow::menu (int number)
+{
+    juce::PopupMenu m;
+    const bool filled = host.plugin.sceneSound (number).has_value();
+    m.addItem ("Put this sound in scene " + juce::String (number), [this, number] { host.plugin.keepScene (number); });
+    m.addItem ("Empty scene " + juce::String (number), filled, false, [this, number] { host.plugin.clearScene (number); });
+    m.setLookAndFeel (&getLookAndFeel());
+    return m;
+}
+
+void SceneRow::mouseDown (const juce::MouseEvent& e)
+{
+    const int number = at (e.x);
+    if (number == 0)
+        return;
+    if (e.mods.isPopupMenu())
+        menu (number).showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea (localAreaToGlobal (cell (number))).withParentComponent (getTopLevelComponent()));
+    else if (host.plugin.sceneSound (number))
+        host.plugin.chooseScene (number);
+    else
+        host.plugin.keepScene (number);
+    refresh();
+    over = 0;
+    point (number); // what it says is different now
+}
+
+void SceneRow::paint (juce::Graphics& g)
+{
+    const auto& ink = host.ink();
+    g.setFont (theme::text (14.0f));
+    g.setColour (ink.quiet);
+    g.drawText ("Scenes", 0, 0, sceneLabel, getHeight(), juce::Justification::centredLeft, false);
+    for (int n = 1; n <= numScenes; ++n)
+    {
+        const auto r = cell (n).toFloat();
+        const auto& sound = shown[static_cast<size_t> (n - 1)];
+        juce::Path shape;
+        shape.addRoundedRectangle (r, 4.0f);
+        g.setColour (ink.plate);
+        g.fillPath (shape);
+        if (sound)
+        {
+            const juce::Graphics::ScopedSaveState state (g);
+            g.reduceClipRegion (shape);
+            drawPrint (g, r, *sound, false, false);
+        }
+        const auto tag = sound ? r.withWidth (n > 9 ? 17.0f : 12.0f).withHeight (14.0f) : r;
+        if (sound)
+        {
+            g.setColour (n == now ? theme::paper : ink.deep);
+            g.fillRect (tag);
+        }
+        g.setColour (! sound ? ink.quiet : n == now ? ink.deep : theme::paper);
+        g.setFont (theme::text (sound ? 12.0f : 14.0f));
+        g.drawText (juce::String (n), tag, juce::Justification::centred, false);
+        if ((sound && n == now) || n == over)
+        {
+            g.setColour (n == now ? theme::paper : ink.quiet);
+            g.drawRoundedRectangle (r.reduced (1.0f), 3.0f, 2.0f);
+        }
+    }
 }

@@ -3,7 +3,7 @@
 VST3 plugin (Windows x64, JUCE, C++20) that controls a Korg volca keys and a volca bass from REAPER over MIDI CC, and lets you browse presets and hear
 each one on the real synth at once. By MosrednA. Interface text is English. What belongs to the maker's own computer and studio is in `AGENTS.local.md`, which is not in git; read it when it is there.
 
-Status: 2026-12-23, version 0.1.2. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. **The 80 own
+Status: 2026-12-23, version 0.1.2. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. Scenes are built after 0.1.2 and not released yet. **The 80 own
 sounds were designed from the parameters**, not by ear; expect corrections. 242 patches by other people come from VolcaShare with exact values.
 
 ## Where things are
@@ -16,7 +16,7 @@ sounds were designed from the parameters**, not by ear; expect corrections. 242 
 | `plugin/Processor`, `plugin/Library` | The JUCE side. The library (own, found and user sounds, favourites, hand positions, window size) is shared by all instances in a process and lives in `Documents/VolcaMos`. |
 | `plugin/ui/` | `Panel` (window), `Browser`, `Controls`, `Print` (the picture of a sound), `Theme`. |
 | `plugin/tools/snapshot.cpp` | Pictures of the window without a host. |
-| `tools/reaper_route.py` | The host test: renders in a REAPER of its own and reads the MIDI behind the plugin. |
+| `tools/reaper_route.py` | The host test: renders a song and one with scenes in a REAPER of its own and reads the MIDI behind the plugin. |
 | `tools/package.ps1` | Makes the zip for a GitHub release from the Release build. |
 | `tools/install.ps1` | Installs, also while a DAW has the plugin loaded, and compares the files. |
 
@@ -43,6 +43,9 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - The audition runs only while the host stands still, and stops for the song, for the user's own keys, for another synth or channel, for bypass and when the window closes. Closing the window waits up to
   0.1 s for the audio thread to send the note-offs. It can only sound with the window open, so removing the plugin passes through the same way.
 - The dice change only what goes over MIDI and build on how the synth stands now. Recipes in `core/Dice.cpp` keep high registers and open filters out: no shrill leads.
+- **Scenes**: 16 sounds for each volca, kept in the project and not in the library, so a number always means the same sound. Chosen by CC 20 with value 1 to 16 on any channel, by the parameter `scene`, or by a click.
+  The switch is made on the audio thread at the place of the CC: a note right behind it has the new octave, and of the 16 CCs those that differ go first. The CC itself is not passed on; one for an empty scene is.
+  The scene that plays already is not sent again, because a clip that goes round says it every time; so a knob turned by hand stays. Another sound from the browser makes the scene "None". Expression stays, as with presets.
 - A hand control is yellow as long as the plugin does not know that the synth stands that way; "Done" tells it. "Hands off" in the browser shows the sounds that need nothing turned.
   The number in a yellow circle is how many controls a sound needs set differently; pointing at the sound names them. Until the first "Done" there are no numbers: they were the same (11) on every sound and the user asked what they were.
 - The user makes, edits, renames and deletes only their own sounds. A name that belongs to an own or found sound is refused, so a name always means one sound. After Delete the sound stays loaded and can
@@ -66,16 +69,17 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - Ableton Live 12.4 (Lite) was tested by hand on 2026-12-23 with both volcas: the effect goes on an empty MIDI track, a second track takes its MIDI ("MIDI From", then "VolcaMos") and sends it out.
   Notes and CCs both arrive: one held note, recorded from the keys, changed with every sound, and went from -67 dB with Cutoff at 0 to -40 dB at 127. Live's MIDI To channel replaces the
   plugin's. Its VST3 system folders leave out `%LOCALAPPDATA%\Programs\Common\VST3`, and it hides the plugin window when another track is selected.
-  A saved set opens with its sound and sends it when the song starts. Not tested there: automation of the parameters.
+  A saved set opens with its sound and sends it when the song starts. Automation and scenes were tested by recording the second track and reading the saved set: a clip with CC 20, automation of Scene and of Cutoff.
 - Two tracks in Live do not carry clips. With the plugin on the volca's audio track and one MIDI track that takes its MIDI, browsing and the audition work, but on that MIDI track a clip is silent with Monitor In,
   and with Auto it plays while the plugin's CCs no longer arrive. A sidechain offers no hardware inputs. External Instrument could save a track, but Lite does not have it: untested.
 - **The Octave CC does not move notes that come in over MIDI**, on both volcas (measured 2026-12-23: C#4 stays 277 Hz on the keys at 32', 16', 8' and 4'; A3 stays 220 Hz on the bass at 1 to 6). It does count for the
   volca's own keys and sequencer. So the plugin moves the notes itself (`core/NoteShift.h`): the song, the user's keys and the audition alike, and it still sends the CC. 8' and 3 are as written, chosen by the
   user; there is no switch for it. A note ends at the pitch it began, also after a change of octave or in bypass.
 - Over MIDI both volcas sound as written. The keys go from A0 (21) to A6 (93), measured with an A in each octave; beyond that they fold back by octaves. The bass went down to A-1 (9) and up to at least A6.
-- **Choosing a sound from a clip** (measured in REAPER 2026-12-23 with a probe plugin, nothing built yet). A program change never reaches `processBlock`: JUCE turns it into `setCurrentProgram`, and only with more than one
-  program. In REAPER that came 0.7 s late, the first of two was lost, and in an offline render nothing came. A CC in the MIDI item and an automated parameter arrived exactly on time, offline too. So: a CC or a parameter.
-  Live sends program changes to VST3 since 12.2, and 12.2.5 fixed it for some plugins (Ableton's release notes); not tried in Live. The number must point to a list kept in the project, because the browser's order changes.
+- **Why scenes go by CC or parameter and not by program change** (measured in REAPER 2026-12-23 with a probe plugin). A program change never reaches `processBlock`: JUCE turns it into `setCurrentProgram`, and only with more than one
+  program. In REAPER that came 0.7 s late, the first of two was lost, and in an offline render nothing came. Live sends program changes to VST3 since 12.2, but one way for both hosts is simpler.
+- **What the host caused may not go back to it as an edit** (Live 12.4, 2026-12-23). When a scene from a clip reported its knobs, Live recorded them over the automation of the set. Versions up to 0.1.2 also reported them when a set
+  opened, and "Re-Enable Automation" lit up. So scenes and `setStateInformation` use `setQuietly`; only what the user does in the window is reported.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware

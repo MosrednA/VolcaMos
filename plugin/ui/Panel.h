@@ -78,6 +78,7 @@ public:
 
     Browser browser;
     SaveSheet sheet;
+    SceneRow scenes;
 
 private:
     class Picture;

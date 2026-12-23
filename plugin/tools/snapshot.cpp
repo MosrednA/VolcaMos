@@ -16,6 +16,7 @@
 //   --new               an empty sound
 //   --keep name         saves the present sound as one of the user's
 //   --save              opens the save sheet
+//   --scene 3           puts the present sound in that scene, or chooses it when it has one
 //   --heard             while the pattern plays
 //   --silent            lets the pattern run out
 //   --set keys.cutoff=90
@@ -88,6 +89,7 @@ int main (int argc, char** argv)
             else if (a == "--new") plugin.startNew();
             else if (a == "--keep") { const auto p = plugin.capture(); plugin.saveAs ({ args[++i], juce::String::fromUTF8 (p.note.c_str()), p.tags, p.play }); }
             else if (a == "--save") editor.panel.sheet.open();
+            else if (a == "--scene") { const int n = juce::jlimit (1, numScenes, args[++i].getIntValue()); plugin.sceneSound (n) ? plugin.chooseScene (n) : plugin.keepScene (n); }
             else if (a == "--heard") { plugin.play(); run (10); }
             else if (a == "--silent") { plugin.stopListening(); run (4); }
             else if (a == "--set")

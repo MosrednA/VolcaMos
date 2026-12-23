@@ -271,6 +271,214 @@ TEST_CASE ("The Octave of the sound moves the song's notes and the audition")
     CHECK (out[2].getProgramChangeNumber() == 57);
 }
 
+namespace
+{
+juce::MidiBuffer sceneAndNote (int number, int at, int key)
+{
+    juce::MidiBuffer in;
+    in.addEvent (juce::MidiMessage::controllerEvent (1, sceneCC, number), at); // a clip can be on any channel
+    in.addEvent (juce::MidiMessage::noteOn (2, key, static_cast<juce::uint8> (90)), at + 1);
+    return in;
+}
+
+struct Told : juce::AudioProcessorParameter::Listener
+{
+    void parameterValueChanged (int index, float) override { ++times[index]; }
+    void parameterGestureChanged (int, bool) override {}
+    std::map<int, int> times;
+};
+} // namespace
+
+TEST_CASE ("A clip chooses a scene: at once, whole, and in the right register")
+{
+    Track t;
+    auto low = factory (Synth::keys, "Ghost Ferry"), high = factory (Synth::keys, "Coal Cart");
+    low.value[keys::octave] = 0;
+    high.value[keys::octave] = 3;
+    t.plugin.setListen (Listen::off);
+    t.plugin.load (low);
+    t.plugin.keepScene (1);
+    t.plugin.load (high);
+    CHECK (t.plugin.scene() == 0);
+    t.plugin.keepScene (2);
+    CHECK (t.plugin.scene() == 2);
+    t.plugin.param (Synth::keys, keys::expression).set (50);
+    t.head.playing = true;
+    t.run (30);
+    t.take();
+
+    Told told;
+    for (auto* p : t.plugin.getParameters())
+        p->addListener (&told);
+    const auto began = static_cast<double> (t.time);
+    t.run (1, sceneAndNote (1, 100, 60));
+    t.run (30);
+    auto out = t.take();
+    CHECK (t.plugin.scene() == 1);
+    std::map<int, int> last;
+    int ccs = 0;
+    for (const auto& m : out)
+        if (m.isController())
+        {
+            ++ccs;
+            last[m.getControllerNumber()] = m.getControllerValue();
+            CHECK (m.getTimeStamp() >= began + 100.0);
+            CHECK (m.getTimeStamp() < began + 100.0 + 0.036 * 48000.0);
+        }
+        else if (m.isNoteOn())
+            CHECK (m.getNoteNumber() == 36); // 32' already
+    CHECK (ccs == keys::count);
+    CHECK_FALSE (last.contains (sceneCC));
+    CHECK (last[11] == 50); // the level is not the scene's
+    CHECK (last[44] == low.value[keys::cutoff]);
+    int differ = 0;
+    for (size_t i = 0; i < keys::count; ++i)
+        differ += info (Synth::keys).controls[i].inPreset && low.value[i] != high.value[i];
+    REQUIRE (differ > 3);
+    for (const auto& m : std::vector (out.begin(), out.begin() + differ + 1)) // what differs is first; the note is among them
+        if (m.isController())
+            for (size_t i = 0; i < keys::count; ++i)
+                if (info (Synth::keys).controls[i].cc == m.getControllerNumber())
+                    CHECK (low.value[i] != high.value[i]);
+    t.plugin.followScene();
+    CHECK (t.plugin.capture().name == "Ghost Ferry");
+    CHECK_FALSE (t.plugin.isEdited());
+    CHECK (told.times.empty()); // Live would write it over the automation
+    juce::MemoryBlock state;
+    t.plugin.getStateInformation (state);
+    t.plugin.load (high);
+    CHECK_FALSE (told.times.empty()); // the user's own choice does go to the host
+    told.times.clear();
+    t.plugin.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+    CHECK (told.times.empty());
+    CHECK (t.plugin.scene() == 1);
+    for (auto* p : t.plugin.getParameters())
+        p->removeListener (&told);
+
+    // Round and round in a clip: nothing to do, and a knob that was turned stays.
+    t.plugin.param (Synth::keys, keys::cutoff).set (99);
+    t.run (30);
+    t.take();
+    t.run (5, sceneAndNote (1, 10, 60));
+    CHECK (count (t.take(), 2).ccs == 0);
+    CHECK (t.plugin.param (Synth::keys, keys::cutoff).get() == 99);
+
+    // One that is empty is a controller like any other.
+    t.run (5, sceneAndNote (9, 10, 60));
+    CHECK (count (t.take(), 2).ccs == 1);
+    CHECK (t.plugin.scene() == 1);
+}
+
+TEST_CASE ("The host chooses a scene with the parameter, and the project keeps them")
+{
+    Track t;
+    t.plugin.setListen (Listen::off);
+    t.plugin.load (factory (Synth::keys, "Ghost Ferry"));
+    t.plugin.keepScene (1);
+    t.plugin.load (factory (Synth::keys, "Coal Cart"));
+    t.plugin.keepScene (16);
+    t.plugin.setSynth (Synth::bass);
+    CHECK_FALSE (t.plugin.sceneSound (1)); // each volca has its own
+    t.plugin.load (factory (Synth::bass, "Fever"));
+    t.plugin.keepScene (1);
+    t.plugin.setSynth (Synth::keys);
+    t.run (30);
+
+    auto* scene = t.plugin.getParameters().getLast();
+    CHECK (scene->getName (20) == "Scene");
+    CHECK (scene->getText (1.0f, 10) == "16");
+    CHECK (scene->getText (0.0f, 10) == "None");
+    scene->setValue (1.0f / 16.0f);
+    t.run (30);
+    t.plugin.followScene();
+    CHECK (t.plugin.capture().name == "Ghost Ferry");
+    scene->setValue (5.0f / 16.0f); // empty: the sound stays
+    t.run (5);
+    t.plugin.followScene();
+    CHECK (t.plugin.capture().name == "Ghost Ferry");
+    scene->setValue (1.0f);
+    t.run (30);
+    t.plugin.followScene();
+    CHECK (t.plugin.capture().name == "Coal Cart");
+
+    juce::MemoryBlock state;
+    t.plugin.getStateInformation (state);
+    Track b;
+    b.plugin.chooseScene (1); // nothing there yet
+    b.plugin.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+    b.run (30);
+    b.plugin.followScene();
+    CHECK (b.plugin.scene() == 16);
+    CHECK (b.plugin.capture() == t.plugin.capture());
+    CHECK (b.plugin.sceneSound (1) == t.plugin.sceneSound (1));
+    CHECK (b.plugin.sceneSound (16) == t.plugin.sceneSound (16));
+    CHECK_FALSE (b.plugin.sceneSound (2));
+
+    // Another sound is not the scene any more, so the song can choose it again.
+    b.plugin.load (factory (Synth::keys, "Ghost Ferry"));
+    CHECK (b.plugin.scene() == 0);
+    b.plugin.getParameters().getLast()->setValue (1.0f);
+    b.run (1);
+    b.plugin.followScene();
+    CHECK (b.plugin.capture().name == "Coal Cart");
+    b.plugin.chooseScene (1);
+    CHECK (b.plugin.capture().name == "Ghost Ferry");
+    b.plugin.undo();
+    CHECK (b.plugin.capture().name == "Coal Cart");
+    CHECK (b.plugin.scene() == 0);
+    b.plugin.setSynth (Synth::bass);
+    REQUIRE (b.plugin.sceneSound (1));
+    CHECK (b.plugin.sceneSound (1)->name == "Fever");
+    b.plugin.clearScene (1);
+    CHECK_FALSE (b.plugin.sceneSound (1));
+
+    // A project from before there were scenes has none.
+    Track old;
+    old.plugin.getStateInformation (state);
+    t.plugin.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+    CHECK_FALSE (t.plugin.sceneSound (1));
+}
+
+TEST_CASE ("The row of scenes keeps, chooses and empties")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    Editor editor (t.plugin);
+    auto& row = editor.panel.scenes;
+    const auto click = [&] (int number)
+    {
+        const auto at = row.cell (number).getCentre().toFloat();
+        const auto now = juce::Time::getCurrentTime();
+        row.mouseDown ({ juce::Desktop::getInstance().getMainMouseSource(), at, juce::ModifierKeys::leftButtonModifier, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, &row, &row, now, at, now, 1, false });
+    };
+    const auto menu = [&] (int number, const char* start)
+    {
+        const auto m = row.menu (number);
+        for (juce::PopupMenu::MenuItemIterator i (m); i.next();)
+            if (i.getItem().text.startsWith (start) && i.getItem().isEnabled)
+                return i.getItem().action(), true;
+        return false;
+    };
+    t.plugin.load (factory (Synth::keys, "Ghost Ferry"));
+    click (1);
+    t.plugin.load (factory (Synth::keys, "Coal Cart"));
+    click (16);
+    click (1);
+    CHECK (t.plugin.capture().name == "Ghost Ferry");
+    CHECK (t.plugin.scene() == 1);
+    t.plugin.param (Synth::keys, keys::cutoff).set (101);
+    CHECK (t.plugin.isEdited());
+    CHECK (menu (1, "Put"));
+    CHECK_FALSE (t.plugin.isEdited());
+    CHECK (t.plugin.sceneSound (1)->value[keys::cutoff] == 101);
+    CHECK_FALSE (menu (2, "Empty"));
+    CHECK (menu (16, "Empty"));
+    CHECK_FALSE (t.plugin.sceneSound (16));
+    CHECK (row.cell (16).getRight() <= row.getWidth());
+    for (const auto& sound : { std::optional<Patch>(), std::optional (factory (Synth::keys, "Under the Ice")) })
+        CHECK (juce::GlyphArrangement::getStringWidth (theme::text (14.5f), "Scene 16" + SceneRow::help (sound, 16)) + 14.0f < Panel::width - 48);
+}
+
 TEST_CASE ("What a control says about itself fits on the line")
 {
     const auto width = [] (const juce::String& title, const juce::String& text)

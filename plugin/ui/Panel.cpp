@@ -7,7 +7,7 @@ using namespace volca;
 namespace
 {
 constexpr int margin = 24, listWidth = 372, faceX = margin + listWidth + 28, faceWidth = Panel::width - margin - faceX;
-constexpr int top = 78, soundHeight = 214, pictureWidth = 408;
+constexpr int top = 78, soundHeight = 214, sceneTop = top + soundHeight + 10, sceneHeight = 30, faceTop = sceneTop + sceneHeight + 10, pictureWidth = 408;
 const juce::Rectangle<int> keysTab { 206, 14, 164, 44 }, bassTab { 374, 14, 164, 44 };
 } // namespace
 
@@ -387,7 +387,7 @@ private:
 };
 
 Panel::Panel (VolcaMosProcessor& p)
-    : Host (p), browser (*this), sheet (*this), picture (std::make_unique<Picture> (*this)),
+    : Host (p), browser (*this), sheet (*this), scenes (*this), picture (std::make_unique<Picture> (*this)),
       listen (*this, "Listen", "When the song stands still, a chosen sound plays a short pattern: never, once, or over and over while you turn knobs.", { "Off", "Once", "Loop" }),
       play (*this, "Play", "Plays the pattern again. Enter does the same.", Button::Kind::strong),
       channel (*this, "Ch", "The MIDI channel of this volca. Where REAPER sets the channel of the hardware output, that one counts."),
@@ -409,7 +409,7 @@ Panel::Panel (VolcaMosProcessor& p)
     undo.onClick = [this] { plugin.undo(); };
     save.onClick = [this] { editSound(); };
     more.onClick = [this] { moreMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (more).withParentComponent (getTopLevelComponent())); };
-    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
+    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &scenes, &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
         addAndMakeVisible (c);
     addChildComponent (sheet);
     setSize (width, height);
@@ -426,7 +426,7 @@ void Panel::showSynth()
     sheet.setVisible (false);
     face = std::make_unique<Face> (*this);
     addAndMakeVisible (*face);
-    face->setBounds (faceX, top + soundHeight + 10, faceWidth, height - top - soundHeight - 10 - 38);
+    face->setBounds (faceX, faceTop, faceWidth, height - faceTop - 38);
     repaint();
 }
 
@@ -434,6 +434,7 @@ void Panel::resized()
 {
     browser.setBounds (margin, top, listWidth, height - top - 38);
     picture->setBounds (width - margin - pictureWidth, top, pictureWidth, soundHeight);
+    scenes.setBounds (faceX, sceneTop, faceWidth, sceneHeight);
     sheet.setBounds (faceX, top, faceWidth, 372);
     send.setBounds (width - margin - 82, 20, 82, 32);
     channel.setBounds (width - margin - 82 - 64, 20, 58, 32);
@@ -468,6 +469,7 @@ void Panel::refresh()
     play.setEnabled (! plugin.hostPlays());
     play.setLabel (plugin.isHeard() ? "Stop" : "Play");
     face->refresh();
+    scenes.refresh();
     picture->show (plugin.capture(), plugin.isHeard());
     if (const bool now = plugin.isEdited(); now != edited)
     {

@@ -43,6 +43,29 @@ float Parameter::getValueForText (const juce::String& text) const
     return toNorm (juce::jlimit (0, info.last(), text.getIntValue()));
 }
 
+SceneParameter::SceneParameter() : juce::AudioProcessorParameterWithID (juce::ParameterID { "scene", 1 }, "Scene") {}
+
+void SceneParameter::setValue (float v)
+{
+    const int scene = juce::jlimit (0, numScenes, juce::roundToInt ((std::isfinite (v) ? v : 0.0f) * numScenes));
+    if (value.exchange (scene) != scene)
+        request.store (scene);
+}
+
+void SceneParameter::show (int scene)
+{
+    if (value.exchange (scene) != scene)
+        sendValueChangedMessageToListeners (getValue());
+}
+
+juce::String SceneParameter::getText (float v, int) const
+{
+    const int scene = juce::roundToInt (v * numScenes);
+    return scene == 0 ? juce::String ("None") : juce::String (scene);
+}
+
+float SceneParameter::getValueForText (const juce::String& text) const { return static_cast<float> (juce::jlimit (0, numScenes, text.getIntValue())) / numScenes; }
+
 VolcaMosProcessor::VolcaMosProcessor()
     : juce::AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true).withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
@@ -58,6 +81,10 @@ VolcaMosProcessor::VolcaMosProcessor()
             addParameter (p.release());
         }
     }
+    auto scene = std::make_unique<SceneParameter>();
+    sceneParameter = scene.get();
+    addParameter (scene.release());
+    startTimerHz (30);
     busy.reserve (4096);
     moved.ensureSize (16384);
 }
@@ -88,12 +115,43 @@ void VolcaMosProcessor::adoptTarget (Emit&& emit)
     sender.resend();
 }
 
-void VolcaMosProcessor::moveNotes (juce::MidiBuffer& midi, int semitones)
+int VolcaMosProcessor::semitones (Synth s) const { return octaveShift (s, param (s, s == Synth::keys ? static_cast<int> (keys::octave) : static_cast<int> (bass::octave)).get()); }
+
+bool VolcaMosProcessor::enterScene (int number)
+{
+    const auto& scene = scenes[index()][static_cast<size_t> (number - 1)];
+    if (! scene.filled.load())
+        return false;
+    const auto& parameters = list[index()];
+    for (size_t c = 0; c < parameters.size(); ++c)
+        if (parameters[c]->info.inPreset)
+            parameters[c]->setQuietly (scene.value[c].load());
+    sceneParameter->setQuietly (number);
+    entered.store (number);
+    sender.repeat();
+    return true;
+}
+
+int VolcaMosProcessor::takeTrack (juce::MidiBuffer& midi, bool withScenes)
 {
     moved.clear();
+    int chosenAt = 0, shift = withScenes ? semitones (synth()) : 0;
     for (const auto m : midi)
     {
         const int kind = m.data[0] & 0xF0, channel = m.data[0] & 0x0F;
+        if (withScenes && kind == 0xB0 && m.data[1] == sceneCC && m.data[2] >= 1 && m.data[2] <= numScenes)
+        {
+            // The one that plays already stays as it is: a clip goes round and says it every time.
+            const int number = m.data[2];
+            if (number == scene())
+                continue;
+            if (enterScene (number))
+            {
+                chosenAt = m.samplePosition;
+                shift = semitones (synth());
+                continue;
+            }
+        }
         if (m.numBytes != 3 || kind < 0x80 || kind > 0xA0)
         {
             moved.addEvent (m.data, m.numBytes, m.samplePosition);
@@ -102,13 +160,14 @@ void VolcaMosProcessor::moveNotes (juce::MidiBuffer& midi, int semitones)
         const int key = m.data[1];
         int pitch = 0;
         if (kind == 0x90 && m.data[2] > 0)
-            pitch = trackNotes.begin (channel, key, semitones, [&] (int old) { moved.addEvent (juce::MidiMessage::noteOff (channel + 1, old), m.samplePosition); });
+            pitch = trackNotes.begin (channel, key, shift, [&] (int old) { moved.addEvent (juce::MidiMessage::noteOff (channel + 1, old), m.samplePosition); });
         else
-            pitch = kind == 0xA0 ? trackNotes.find (channel, key, semitones) : trackNotes.finish (channel, key, semitones);
+            pitch = kind == 0xA0 ? trackNotes.find (channel, key, shift) : trackNotes.finish (channel, key, shift);
         const juce::uint8 data[] { m.data[0], static_cast<juce::uint8> (pitch), m.data[2] };
         moved.addEvent (data, 3, m.samplePosition);
     }
     midi.swapWith (moved);
+    return chosenAt;
 }
 
 void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
@@ -123,8 +182,9 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
             bpm = position->getBpm().orFallback (bpm);
         }
 
-    const auto shift = [this] (Synth s) { return octaveShift (s, param (s, s == Synth::keys ? static_cast<int> (keys::octave) : static_cast<int> (bass::octave)).get()); };
-    moveNotes (midi, shift (synth()));
+    if (const int asked = sceneParameter->takeRequest(); asked > 0)
+        enterScene (asked);
+    const int earliest = takeTrack (midi, true);
 
     busy.clear();
     const auto occupy = [this] (int at) { if (busy.size() < busy.capacity()) busy.push_back (at); };
@@ -137,7 +197,7 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
 
     const auto note = [&] (int at, int key, bool on)
     {
-        const int pitch = on ? auditionNotes.begin (targetChannel - 1, key, shift (target), [] (int) {}) : auditionNotes.finish (targetChannel - 1, key, shift (target));
+        const int pitch = on ? auditionNotes.begin (targetChannel - 1, key, semitones (target), [] (int) {}) : auditionNotes.finish (targetChannel - 1, key, semitones (target));
         midi.addEvent (on ? juce::MidiMessage::noteOn (targetChannel, pitch, static_cast<juce::uint8> (100)) : juce::MidiMessage::noteOff (targetChannel, pitch), at);
         occupy (at);
     };
@@ -155,12 +215,12 @@ void VolcaMosProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::Mid
     const auto& parameters = list[static_cast<size_t> (target)];
     for (size_t c = 0; c < parameters.size(); ++c)
         wanted[c] = parameters[c]->info.toCC (parameters[c]->get());
-    sender.process (info (target), wanted, busy, count, [&] (int at, int cc, int value) { midi.addEvent (juce::MidiMessage::controllerEvent (targetChannel, cc, value), at); });
+    sender.process (info (target), wanted, busy, earliest, count, [&] (int at, int cc, int value) { midi.addEvent (juce::MidiMessage::controllerEvent (targetChannel, cc, value), at); });
 }
 
 void VolcaMosProcessor::processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer& midi)
 {
-    moveNotes (midi, 0); // as played, and what still sounds ends where it began
+    takeTrack (midi, false); // as played, and what still sounds ends where it began
     audition.cancel ([&] (int at, int key, bool) { midi.addEvent (juce::MidiMessage::noteOff (targetChannel, auditionNotes.finish (targetChannel - 1, key, 0)), at); });
     sender.resend();
 }
@@ -181,6 +241,11 @@ void VolcaMosProcessor::updateTrackProperties (const TrackProperties& track)
 void VolcaMosProcessor::setSynth (Synth s)
 {
     synthChosen.store (true);
+    if (s != synth())
+    {
+        followScene();
+        sceneParameter->show (0);
+    }
     current.store (static_cast<int> (s));
     ++changes;
 }
@@ -198,14 +263,29 @@ Patch VolcaMosProcessor::capture (Synth s) const
     return p;
 }
 
+/** All that is not a number the host knows. */
+void VolcaMosProcessor::describe (const Patch& patch)
+{
+    const auto i = static_cast<size_t> (patch.synth);
+    const juce::ScopedLock lock (soundLock);
+    loaded[i] = patch;
+    wantedHands[i] = patch.hand;
+    ++changes;
+}
+
+/** From the project. */
+void VolcaMosProcessor::restore (const Patch& patch)
+{
+    describe (patch);
+    const auto& parameters = list[static_cast<size_t> (patch.synth)];
+    for (size_t c = 0; c < parameters.size(); ++c)
+        parameters[c]->setQuietly (patch.value[c]);
+}
+
 void VolcaMosProcessor::apply (const Patch& patch, bool withExpression)
 {
     const auto i = static_cast<size_t> (patch.synth);
-    {
-        const juce::ScopedLock lock (soundLock);
-        loaded[i] = patch;
-        wantedHands[i] = patch.hand;
-    }
+    describe (patch);
     for (size_t c = 0; c < list[i].size(); ++c)
         if (auto& p = *list[i][c]; (withExpression || p.info.inPreset) && p.get() != patch.value[c])
             p.set (patch.value[c]);
@@ -223,14 +303,67 @@ bool VolcaMosProcessor::isEdited() const
     return now.hand != was.hand;
 }
 
-void VolcaMosProcessor::load (const Patch& patch)
+void VolcaMosProcessor::load (const Patch& patch) { load (patch, 0); }
+
+void VolcaMosProcessor::load (const Patch& patch, int sceneNumber)
 {
     synthChosen.store (true);
     remember();
     apply (patch, false);
+    sceneParameter->show (sceneNumber);
     sendAll(); // everything: a knob on the synth may have been turned by hand
     if (listen() != Listen::off)
         play();
+}
+
+std::optional<Patch> VolcaMosProcessor::sceneSound (int number) const
+{
+    const juce::ScopedLock lock (soundLock);
+    return scenes[index()][static_cast<size_t> (number - 1)].sound;
+}
+
+void VolcaMosProcessor::setScene (Synth s, int number, const std::optional<Patch>& sound)
+{
+    auto& scene = scenes[static_cast<size_t> (s)][static_cast<size_t> (number - 1)];
+    const juce::ScopedLock lock (soundLock);
+    scene.sound = sound;
+    for (size_t c = 0; sound && c < scene.value.size(); ++c)
+        scene.value[c].store (sound->value[c]);
+    scene.filled.store (sound.has_value());
+    ++changes;
+}
+
+void VolcaMosProcessor::chooseScene (int number)
+{
+    if (const auto sound = sceneSound (number))
+        load (*sound, number);
+}
+
+void VolcaMosProcessor::keepScene (int number)
+{
+    followScene();
+    const auto now = capture();
+    setScene (now.synth, number, now);
+    apply (now, false); // what it holds is no longer a change
+    sceneParameter->show (number);
+    updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+}
+
+void VolcaMosProcessor::clearScene (int number)
+{
+    setScene (synth(), number, std::nullopt);
+    if (scene() == number)
+        sceneParameter->show (0);
+    updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+}
+
+void VolcaMosProcessor::followScene()
+{
+    const int number = entered.exchange (0);
+    if (number == 0)
+        return;
+    if (const auto sound = sceneSound (number))
+        describe (*sound);
 }
 
 void VolcaMosProcessor::roll()
@@ -294,6 +427,7 @@ juce::String VolcaMosProcessor::saveOver (const Library::Entry& old, const Label
 
 void VolcaMosProcessor::remember()
 {
+    followScene();
     auto& before = past[index()];
     auto now = capture();
     if (before.empty() || before.back() != now)
@@ -306,6 +440,7 @@ void VolcaMosProcessor::remember()
 
 bool VolcaMosProcessor::travel (std::vector<Patch>& from, std::vector<Patch>& to)
 {
+    followScene();
     const auto now = capture();
     while (! from.empty())
     {
@@ -315,6 +450,7 @@ bool VolcaMosProcessor::travel (std::vector<Patch>& from, std::vector<Patch>& to
             continue;
         to.push_back (now);
         apply (there, true);
+        sceneParameter->show (0);
         sendAll();
         if (listen() != Listen::off)
             play();
@@ -364,7 +500,19 @@ void VolcaMosProcessor::getStateInformation (juce::MemoryBlock& block)
         auto* sound = xml.createNewChildElement (info (s).id);
         sound->setAttribute ("channel", channel (s));
         sound->addTextElement (juce::String::fromUTF8 (capture (s).toText (true).c_str()));
+        for (int n = 0; n < numScenes; ++n)
+        {
+            const juce::ScopedLock lock (soundLock);
+            if (const auto& kept = scenes[static_cast<size_t> (s)][static_cast<size_t> (n)].sound)
+            {
+                auto* child = xml.createNewChildElement ("scene");
+                child->setAttribute ("synth", info (s).id);
+                child->setAttribute ("number", n + 1);
+                child->addTextElement (juce::String::fromUTF8 (kept->toText (true).c_str()));
+            }
+        }
     }
+    xml.setAttribute ("scene", scene());
     copyXmlToBinary (xml, block);
 }
 
@@ -378,8 +526,20 @@ void VolcaMosProcessor::setStateInformation (const void* data, int size)
         {
             setChannel (s, sound->getIntAttribute ("channel", info (s).channel));
             if (const auto read = readPatch (sound->getAllSubText().toStdString()); read.patch && read.patch->synth == s)
-                apply (*read.patch, true);
+                restore (*read.patch);
         }
+    for (const auto s : { Synth::keys, Synth::bass })
+        for (int n = 1; n <= numScenes; ++n)
+        {
+            std::optional<Patch> kept;
+            for (const auto* child : xml->getChildWithTagNameIterator ("scene"))
+                if (child->getStringAttribute ("synth") == info (s).id && child->getIntAttribute ("number") == n)
+                    if (const auto read = readPatch (child->getAllSubText().toStdString()); read.patch && read.patch->synth == s)
+                        kept = read.patch;
+            setScene (s, n, kept);
+        }
+    entered.store (0);
+    sceneParameter->setQuietly (juce::jlimit (0, numScenes, xml->getIntAttribute ("scene")));
     current.store (xml->getStringAttribute ("synth") == info (Synth::bass).id ? 1 : 0);
     synthChosen.store (xml->getBoolAttribute ("chosen", true));
     setListen (static_cast<Listen> (juce::jlimit (0, 2, xml->getIntAttribute ("listen", 1))));

@@ -28,14 +28,16 @@ public:
 
     /** Sends everything again, changed or not. */
     void resend() noexcept { sent.fill (-1); }
+    /** The same, but what differs goes first: for another sound in the middle of the song. */
+    void repeat() noexcept { again.fill (true); }
     bool isIdle() const noexcept { return idle; }
 
     /** `busy` has the samples of all other messages in this block, in order.
-        Calls emit (sample, cc, value). */
+        Nothing goes out before sample `earliest`. Calls emit (sample, cc, value). */
     template <typename Emit>
-    void process (const Info& synth, const std::array<int, maxControls>& wanted, std::span<const int> busy, int count, Emit&& emit)
+    void process (const Info& synth, const std::array<int, maxControls>& wanted, std::span<const int> busy, int earliest, int count, Emit&& emit)
     {
-        next = std::max (next, 0.0);
+        next = std::max (next, static_cast<double> (earliest));
         auto other = busy.begin();
         while (true)
         {
@@ -53,6 +55,7 @@ public:
             const auto at = static_cast<size_t> (c);
             emit (static_cast<int> (next), synth.controls[at].cc, wanted[at]);
             sent[at] = wanted[at];
+            again[at] = false;
             from = c + 1;
             next += spacing;
         }
@@ -69,10 +72,14 @@ private:
         for (int i = 0; i < n; ++i) // in turn, so one moving knob does not keep the others waiting
             if (const int c = (from + i) % n; wanted[static_cast<size_t> (c)] != sent[static_cast<size_t> (c)])
                 return c;
+        for (int c = 0; c < n; ++c)
+            if (again[static_cast<size_t> (c)])
+                return c;
         return -1;
     }
 
     std::array<int, maxControls> sent {};
+    std::array<bool, maxControls> again {};
     double spacing = 96.0, guard = 48.0, next = 0.0;
     int from = 0;
     bool idle = false;
