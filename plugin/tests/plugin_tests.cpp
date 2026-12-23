@@ -283,6 +283,14 @@ TEST_CASE ("What a control says about itself fits on the line")
             INFO (c.name << ": " << c.help);
             CHECK (width (c.name, c.help) < Panel::width - 48);
         }
+    // What a sound says in the list, with everything still to be set by hand
+    for (const auto s : { Synth::keys, Synth::bass })
+    {
+        juce::StringArray all;
+        for (const auto& h : info (s).hands)
+            all.add (h.name);
+        CHECK (width ("A name that is quite long", "11 to set on the synth itself: " + all.joinIntoString (", ") + ".") < Panel::width - 48);
+    }
 }
 
 TEST_CASE ("Looping goes on until it is stopped")
@@ -653,6 +661,61 @@ TEST_CASE ("The window shows the list, the knobs or both, and opens as it was le
     Editor again (t.plugin);
     CHECK (again.panel.browser.tagsShown());
     CHECK (facesShown (again.panel) == 0);
+}
+
+TEST_CASE ("The gallery keeps the chosen sound in sight and the arrows walk through it")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    t.plugin.load (factory (Synth::keys, "Two-Headed Dog")); // far down
+    Editor editor (t.plugin);
+    auto& panel = editor.panel;
+    const auto press = [&] (int code) { panel.keyPressed (juce::KeyPress (code)); panel.refresh(); };
+    const auto row = [&]
+    {
+        juce::Viewport* wall = nullptr;
+        for (auto* c : panel.browser.getChildren())
+            if (auto* v = dynamic_cast<juce::Viewport*> (c); v != nullptr && v->isVisible() && v->getViewedComponent() != nullptr && v->getViewedComponent()->getNumChildComponents() > 1)
+                wall = v;
+        REQUIRE (wall != nullptr);
+        const auto& cards = wall->getViewedComponent()->getChildren();
+        for (int i = 0; i < cards.size(); ++i)
+            if (cards[i]->getTitle() == juce::String (t.plugin.capture().name))
+            {
+                CHECK (wall->getViewArea().contains (cards[i]->getBounds()));
+                return i;
+            }
+        FAIL ("not in the gallery");
+        return -1;
+    };
+    panel.keyPressed (juce::KeyPress ('1', 0, '1'));
+    panel.refresh();
+    const int start = row();
+    CHECK (start > 24);
+    press (juce::KeyPress::upKey);
+    CHECK (row() == start - 6);
+    press (juce::KeyPress::rightKey);
+    CHECK (row() == start - 5);
+    press (juce::KeyPress::leftKey);
+    press (juce::KeyPress::downKey);
+    CHECK (row() == start);
+    for (int i = 0; i < 12; ++i)
+        press (juce::KeyPress::upKey);
+    CHECK (row() < 6); // stops in the first row
+    panel.keyPressed (juce::KeyPress ('3', 0, '3'));
+    panel.keyPressed (juce::KeyPress ('1', 0, '1'));
+    panel.refresh();
+    CHECK (row() < 6);
+}
+
+TEST_CASE ("A sound shows how much to set by hand once the plugin knows how the synth stands")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Library library;
+    CHECK_FALSE (library.handsKnown (Synth::bass));
+    library.setHandNow (Synth::bass, 0, factory (Synth::bass, "Tractor Beam").hand[0]);
+    CHECK (library.handsKnown (Synth::bass));
+    CHECK_FALSE (library.handsKnown (Synth::keys));
 }
 
 TEST_CASE ("The More menu does what it says")

@@ -62,6 +62,8 @@ public:
     void setHandNow (volca::Synth, int hand, int value);
     /** The sound's own positions where the synth's are not known. */
     std::array<int, volca::maxHands> handsOr (const volca::Patch&) const;
+    /** Whether the user ever said how this synth stands. Until then every sound would ask for everything. */
+    bool handsKnown (volca::Synth s) const { return std::any_of (hands[static_cast<size_t> (s)].begin(), hands[static_cast<size_t> (s)].end(), [] (int h) { return h >= 0; }); }
     /** How many controls have to be turned by hand for this sound. */
     int toTurn (const volca::Patch&) const;
 

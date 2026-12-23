@@ -87,6 +87,10 @@ private:
     class Picture;
     void showSynth();
     void channelMenu();
+    void paintLine (juce::Graphics&, const juce::String& name);
+    void paintWords (juce::Graphics&, const juce::String& name);
+    void paintCredits (juce::Graphics&, juce::Rectangle<int>, const juce::String& name, juce::Justification);
+    void paintHint (juce::Graphics&);
 
     theme::Look look;
     std::unique_ptr<Face> face;
