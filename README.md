@@ -15,6 +15,7 @@ A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is 
 - **Listen while you browse.** A pattern that suits the sound plays once or in a loop while the song stands still. While the song plays, you hear its own notes change colour.
 - **Roll** the dice for a new sound, or **Vary** the one you have. Undo takes everything back.
 - **Make your own.** Start empty or from any sound, then save it with a name, a note, a pattern and tags.
+- **Your own tags**, on every sound: yours, the built-in ones and the ones from other owners. [How that works](#your-own-tags)
 - **Automate everything.** Each control that takes MIDI is a host parameter. The project remembers the sound and sends it again when it opens and when the song starts.
 - **Scenes.** Put up to 16 sounds for each volca in your project and let a clip choose them: one sound for the verse, another for the chorus. [How that works](#scenes)
 - **Honest about your hands.** A volca does not take everything over MIDI. What you must set on the synth itself is yellow; set it, press Done, and "Hands off" lists the sounds that need nothing turned. From then on, a number in a yellow circle says how many controls a sound needs set differently. Point at the sound to read which.
@@ -113,6 +114,16 @@ The row under the picture holds 16 sounds for each volca. They are saved with yo
 - **With automation:** the parameter **Scene**.
 
 A whole sound takes 30 ms to send, and what differs goes first. For a clean start, put the change just before the first note. What only a hand can set does not change along, so sounds that agree on the yellow controls go best together.
+
+## Your own tags
+
+<img src="docs/tags.png" width="400" alt="The list of sounds with three tags of the user's own, one of them chosen">
+
+- **Make one:** open the tags (key T) and click **+ Tag**. It is in the save window too.
+- **Put it on a sound:** right-click the sound and choose **Your tags**.
+- **Rename or delete it:** right-click the tag.
+
+They have a line around them, and they filter and search like the others. They are kept in `Documents\VolcaMos\Tags.xml`, not in the sound's own file, so they do not travel along when you share a sound.
 
 ## More sounds
 
