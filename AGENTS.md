@@ -73,6 +73,9 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
   volca's own keys and sequencer. So the plugin moves the notes itself (`core/NoteShift.h`): the song, the user's keys and the audition alike, and it still sends the CC. 8' and 3 are as written, chosen by the
   user; there is no switch for it. A note ends at the pitch it began, also after a change of octave or in bypass.
 - Over MIDI both volcas sound as written. The keys go from A0 (21) to A6 (93), measured with an A in each octave; beyond that they fold back by octaves. The bass went down to A-1 (9) and up to at least A6.
+- **Choosing a sound from a clip** (measured in REAPER 2026-12-23 with a probe plugin, nothing built yet). A program change never reaches `processBlock`: JUCE turns it into `setCurrentProgram`, and only with more than one
+  program. In REAPER that came 0.7 s late, the first of two was lost, and in an offline render nothing came. A CC in the MIDI item and an automated parameter arrived exactly on time, offline too. So: a CC or a parameter.
+  Live sends program changes to VST3 since 12.2, and 12.2.5 fixed it for some plugins (Ableton's release notes); not tried in Live. The number must point to a list kept in the project, because the browser's order changes.
 - A `<VST` block without its base64 header does not load the plugin, and MIDI then passes as if all were well.
 
 ## Open, to be found out on the hardware
