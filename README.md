@@ -13,6 +13,7 @@ A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is 
 - **80 sounds** to begin with, 40 for each volca, with search, favourites and tags that stay out of the way until you want them. They were designed from the parameters rather than by ear, so treat them as starting points.
 - **242 more by other owners**, if you want them: one command reads patches shared on [VolcaShare](https://www.volcashare.com). Every sound names its maker. [How that works](#more-sounds)
 - **Listen while you browse.** A pattern that suits the sound plays once or in a loop while the song stands still. While the song plays, you hear its own notes change colour.
+- **Only the synth**, when you want it. The list of sounds slides away to the side and the knobs grow; up and down still go to the next sound. [How that works](#only-the-synth)
 - **Roll** the dice for a new sound, or **Vary** the one you have. Undo takes everything back.
 - **Make your own.** Start empty or from any sound, then save it with a name, a note, a pattern and tags.
 - **Your own tags**, on every sound: yours, the built-in ones and the ones from other owners. [How that works](#your-own-tags)
@@ -100,9 +101,18 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | R, V | roll, vary |
 | N, S | new sound, save |
 | T | show or hide the tags |
+| L | show or hide the list of sounds |
 | Ctrl+Z, Ctrl+Y | undo, redo |
 
 The **More** button has redo, a new empty sound, favourite and delete.
+
+## Only the synth
+
+![The window of the volca keys without the list of sounds](docs/synth.png)
+
+Click the slim grip on the edge of the list, or press L, and the list slides away. The window stays as large, the picture gets wider and the knobs grow. The same grip, now at the left edge of the window, brings the list back.
+
+Up and down still go through the sounds as you had filtered them. The next window opens the way you left this one.
 
 ## Scenes
 
