@@ -6,7 +6,7 @@
 
 A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is that memory: it sends a whole sound over MIDI in an instant, plays you a short pattern with it, and shows what is left to turn by hand.
 
-![Walking through the sounds of both volcas](docs/browse.gif)
+![Walking through the sounds of both volcas, with the tags folding out and the list of sounds sliding away](docs/browse.gif)
 
 ## What it does
 

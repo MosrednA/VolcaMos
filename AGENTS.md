@@ -17,6 +17,7 @@ sounds were designed from the parameters**, not by ear; expect corrections. 242 
 | `plugin/ui/` | `Panel` (window), `Browser`, `Controls`, `Print` (the picture of a sound), `Theme`. |
 | `plugin/tools/snapshot.cpp` | Pictures of the window without a host. |
 | `tools/reaper_route.py` | The host test: renders a song and one with scenes in a REAPER of its own and reads the MIDI behind the plugin. |
+| `tools/readme_gif.py` | Makes the moving picture at the top of the README. |
 | `tools/package.ps1` | Makes the zip for a GitHub release from the Release build. |
 | `tools/install.ps1` | Installs, also while a DAW has the plugin loaded, and compares the files. |
 
