@@ -1,3 +1,4 @@
+#include "../Platform.h"
 #include "Browser.h"
 
 #include "Print.h"
@@ -343,7 +344,7 @@ juce::PopupMenu Browser::tagMenu (const juce::String& tag)
     m.addItem ("Rename", [this, tag] { renameTag (tag); });
     if (sounds == 0)
         m.addItem ("Delete", remove);
-    else // there is no Recycle Bin for this
+    else // there is no Recycle Bin or Trash for this
     {
         juce::PopupMenu sure;
         sure.addItem ("Yes, take it off " + juce::String (sounds) + (sounds == 1 ? " sound" : " sounds"), remove);
@@ -389,7 +390,7 @@ juce::PopupMenu Browser::soundMenu (int row)
                 host.plugin.load (e.patch);
             host.editSound();
         });
-        m.addItem ("Delete (to the Recycle Bin)", [this, e] { if (! host.plugin.library->remove (e)) host.hint ("Not deleted", "Windows did not let go of " + e.file.getFullPathName()); });
+        m.addItem (platform::deleteToTrash, [this, e] { if (! host.plugin.library->remove (e)) host.hint ("Not deleted", platform::os + " did not let go of " + e.file.getFullPathName()); });
         m.addItem ("Show in folder", [e] { e.file.revealToUser(); });
     }
     return m;

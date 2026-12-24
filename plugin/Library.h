@@ -43,7 +43,7 @@ public:
     bool exists (volca::Synth s, const juce::String& name) const { return fileFor (s, name).existsAsFile(); }
     /** Writes a sound over one of the user's, which may get another name. */
     juce::String replace (const Entry&, const volca::Patch&);
-    /** To the Recycle Bin; only the user's own. */
+    /** To the Recycle Bin or Trash; only the user's own. */
     bool remove (const Entry&);
     /** A name no sound of this volca has: the name itself, or with a number. */
     juce::String freeName (volca::Synth, const juce::String& name) const;
