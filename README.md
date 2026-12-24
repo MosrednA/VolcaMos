@@ -134,7 +134,7 @@ The row under the picture holds 16 sounds for each volca. They are saved with yo
 
 - **Click an empty one** to put the present sound there. Click a filled one to choose it.
 - **Right-click** to put another sound in it, or to empty it.
-- **From a clip or MIDI item:** CC 20 with the number of the scene as its value, 1 to 16. In Ableton Live that is an envelope in the clip: MIDI Ctrl, then 20.
+- **From a clip or MIDI item:** CC 102 with the number of the scene as its value, 1 to 16. In Ableton Live that is an envelope in the clip: MIDI Ctrl, then 102.
 - **With automation:** the parameter **Scene**.
 
 A whole sound takes 30 ms to send, and what differs goes first. For a clean start, put the change just before the first note. What only a hand can set does not change along, so sounds that agree on the yellow controls go best together.
