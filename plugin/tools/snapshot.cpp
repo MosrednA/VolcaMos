@@ -10,6 +10,8 @@
 //   --done              the synth stands as this sound wants it
 //   --chip Dark         a tag, or Hands off, Favourites, Yours
 //   --tags              opens the tags
+//   --nolist            slides the list of sounds away
+//   --folded 0.5        half way there
 //   --tag name          puts a tag of the user's own on this sound
 //   --newtag            asks for the name of a new one
 //   --search word
@@ -84,6 +86,8 @@ int main (int argc, char** argv)
                     plugin.library->setHandNow (plugin.synth(), h, plugin.capture().hand[static_cast<size_t> (h)]);
             else if (a == "--chip") editor.panel.browser.toggleChip (args[++i]);
             else if (a == "--tags") editor.panel.browser.showTags (true);
+            else if (a == "--nolist") editor.panel.showList (false);
+            else if (a == "--folded") editor.panel.setFolded (args[++i].getFloatValue());
             else if (a == "--tag")
             {
                 auto name = args[++i];

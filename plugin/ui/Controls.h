@@ -50,6 +50,20 @@ private:
     bool down = false, on = false;
 };
 
+/** The slim grip half-way down the edge of the list of sounds, which slides it away and back. */
+class FoldArrow : public Hinted
+{
+public:
+    explicit FoldArrow (Host&);
+    void paint (juce::Graphics&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void setOpen (bool b) { open = b; repaint(); }
+    std::function<void()> onClick;
+
+private:
+    bool open = true;
+};
+
 /** A row of positions, one of which is on. */
 class Selector : public Hinted
 {
@@ -79,13 +93,17 @@ public:
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
     void refresh() { if (parameter.get() != shown) { shown = parameter.get(); repaint(); } }
+    /** From 0, the value under the name, to 1, beside it: that leaves room for a larger knob. */
+    void setRoom (float r) { room = r; repaint(); }
 
     Parameter& parameter;
 
 private:
     void change (int v);
+    bool isPitch() const;
+    juce::String valueText() const;
     int shown;
-    float from = 0.0f;
+    float from = 0.0f, room = 0.0f;
 };
 
 /** A knob or switch of the synth that only a hand can set: where this sound

@@ -58,6 +58,10 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
   Whether they are open is kept in the settings and read when a window opens. Next to the picture are Roll, Vary, Undo, Save and More; Redo, New, favourite and Delete are in More.
   Delete there does not ask, because the Recycle Bin has it.
   Built and rejected: separate views Browse, Tweak and Both, with Browse as the same list and a large picture ("hetzelfde als both") and as a gallery of pictures ("ongeveer net zoveel in beeld, alleen groter").
+  The slim grip half-way down the edge of the list (key L) slides the list of sounds away, as a sidebar on a website; the window stays as large and the synth takes the room, with a wider picture and larger knobs
+  that have their value beside the name. Asked for by the user on 2026-12-24, who turned down a "Hide list" button at the top with a window that got narrower. Up and down still go on through the sounds
+  as they were filtered; T brings the list back with its tags open. Kept in the settings like the tags. The first time the list is open and the tags are folded (user, 2026-12-24).
+  The user chose the grip from four drawn ones; not chosen: a small tab beside Tags (the first), a round button, a line over the whole height with a bare arrow, a button in the row of the search field.
   Sketched and not chosen: every name on one screen in columns by kind, a map from dark to bright, a small window.
 - The picture is different for each synth and shows every setting (a test holds that), without jumps while a knob turns: no random numbers from a hash. The pictures must tell sounds apart;
   `--prints 48x34` of the snapshot tool draws them all on one sheet. Median distance to the most similar one went from 4.8 to 12.1 (keys) and 2.2 to 10.2 (bass), of 255.

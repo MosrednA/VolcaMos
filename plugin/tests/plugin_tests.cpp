@@ -556,11 +556,13 @@ TEST_CASE ("Closing the window or removing the plugin ends the notes")
         Track t;
         t.plugin.setListen (Listen::loop);
         std::atomic<bool> stop { false };
-        std::thread audio ([&] { while (! stop) { t.run (1); std::this_thread::sleep_for (std::chrono::milliseconds (1)); } });
+        std::atomic<int> blocks { 0 };
+        std::thread audio ([&] { while (! stop) { t.run (1); ++blocks; std::this_thread::sleep_for (std::chrono::milliseconds (1)); } });
         {
             Editor editor (t.plugin);
             t.plugin.play();
-            juce::Thread::sleep (20 + round * 5);
+            for (const int until = blocks + 8 + round; blocks < until;) // blocks and not time: Windows may let the thread sleep 16 ms
+                juce::Thread::sleep (1);
         }
         const bool heard = t.plugin.isHeard();
         stop = true; // removed at once after the window
@@ -804,16 +806,19 @@ TEST_CASE ("The save sheet saves, renames, copies and replaces, and leaves other
     CHECK (mine() == "Three");
 }
 
-TEST_CASE ("Nothing in the window covers another, and the tags open as they were left")
+TEST_CASE ("Nothing in the window covers another, and the list and tags open as they were left")
 {
     Library::useRoot (juce::File::createTempFile ("volcamos"));
     Track t;
     {
         Editor editor (t.plugin);
         auto& panel = editor.panel;
-        for (const auto s : { Synth::keys, Synth::bass })
+        CHECK (panel.browser.isVisible()); // the first time: the list open, its tags folded
+        CHECK_FALSE (panel.browser.tagsShown());
+        for (const auto& [s, list] : { std::pair (Synth::keys, true), std::pair (Synth::bass, true), std::pair (Synth::keys, false), std::pair (Synth::bass, false) })
         {
             t.plugin.setSynth (s);
+            panel.showList (list);
             panel.refresh();
             std::vector<juce::Component*> shown;
             for (auto* c : panel.getChildren())
@@ -830,10 +835,50 @@ TEST_CASE ("Nothing in the window covers another, and the tags open as they were
         CHECK_FALSE (panel.browser.tagsShown());
         CHECK (panel.keyPressed (juce::KeyPress ('t', 0, 't')));
         CHECK (panel.browser.tagsShown());
+        CHECK (panel.listShown()); // the tags are in it
+        CHECK (panel.browser.isVisible());
+        CHECK (panel.keyPressed (juce::KeyPress ('l', 0, 'l')));
+        CHECK_FALSE (panel.browser.isVisible());
+        const auto now = t.plugin.capture().name;
+        CHECK (panel.keyPressed (juce::KeyPress (juce::KeyPress::downKey))); // goes on without the list
+        CHECK (t.plugin.capture().name != now);
     }
     CHECK (Library().tagsShown()); // from disk
+    CHECK_FALSE (Library().listShown());
     Editor again (t.plugin);
     CHECK (again.panel.browser.tagsShown());
+    CHECK_FALSE (again.panel.browser.isVisible());
+}
+
+TEST_CASE ("The list slides away and back while the window stays as large")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    Editor editor (t.plugin);
+    auto& panel = editor.panel;
+    const auto size = editor.getBounds().withZeroOrigin();
+    editor.setTopLeftPosition (-6000, 0);
+    editor.addToDesktop (juce::ComponentPeer::windowIsTemporary | juce::ComponentPeer::windowIgnoresKeyPresses);
+    editor.setVisible (true);
+    REQUIRE (panel.isShowing());
+    const int open = panel.browser.getX();
+    const auto slide = [&] (bool shown, int to)
+    {
+        int between = 0;
+        panel.showList (shown);
+        for (int i = 0; i < 300 && (panel.browser.getX() != to || panel.browser.isVisible() != shown); ++i)
+        {
+            juce::Thread::sleep (5);
+            juce::Timer::callPendingTimersSynchronously();
+            between += panel.browser.getX() < open && panel.browser.isVisible() ? 1 : 0;
+        }
+        CHECK (between > 2);
+        CHECK (panel.browser.getX() == to);
+        CHECK (panel.browser.isVisible() == shown);
+        CHECK (editor.getBounds().withZeroOrigin() == size);
+    };
+    slide (false, open - 400);
+    slide (true, open);
 }
 
 TEST_CASE ("A sound shows how much to set by hand once the plugin knows how the synth stands")

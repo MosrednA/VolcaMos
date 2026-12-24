@@ -49,6 +49,34 @@ void Button::mouseUp (const juce::MouseEvent& e)
         onClick();
 }
 
+FoldArrow::FoldArrow (Host& h) : Hinted (h, "The list of sounds", "Slides it away for a larger synth, or back. Up and down go on to the next sound without it too. Key L.")
+{
+    setTitle ("The list of sounds");
+    setWantsKeyboardFocus (false);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void FoldArrow::paint (juce::Graphics& g)
+{
+    const auto r = getLocalBounds().toFloat().withTrimmedRight (4.0f); // easier to hit than it looks
+    g.setColour (over ? theme::paper : host.ink().plate);
+    g.fillRoundedRectangle (r, 5.0f);
+    const auto c = r.getCentre();
+    const float x = open ? 2.0f : -2.0f;
+    juce::Path arrow;
+    arrow.startNewSubPath (c.x + x, c.y - 4.5f);
+    arrow.lineTo (c.x - x, c.y);
+    arrow.lineTo (c.x + x, c.y + 4.5f);
+    g.setColour (over ? host.ink().deep : theme::paper);
+    g.strokePath (arrow, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+}
+
+void FoldArrow::mouseUp (const juce::MouseEvent& e)
+{
+    if (getLocalBounds().contains (e.getPosition()) && onClick)
+        onClick();
+}
+
 void Selector::paint (juce::Graphics& g)
 {
     const auto& ink = host.ink();
@@ -83,17 +111,27 @@ void Knob::paint (juce::Graphics& g)
 {
     const auto& ink = host.ink();
     auto r = getLocalBounds().toFloat();
-    const auto value = r.removeFromBottom (18.0f), name = r.removeFromBottom (18.0f);
+    const juce::String nameText (parameter.info.name), number = valueText();
+    const auto nameFont = theme::text (15.0f), valueFont = theme::text (14.0f, theme::Weight::medium);
+    constexpr float line = 18.0f, space = 7.0f;
+    const float aside = room * 0.5f; // both move half of the other's width, so that together they stay in the middle
+    const auto value = r.removeFromBottom (line).translated (aside * (juce::GlyphArrangement::getStringWidth (nameFont, nameText) + space), 0.0f);
+    const auto name = value.withX (r.getX() - aside * (juce::GlyphArrangement::getStringWidth (valueFont, number) + space)).translated (0.0f, -line * (1.0f - room));
+    r.removeFromBottom (line * (1.0f - room));
     const float size = juce::jmin (r.getWidth(), r.getHeight()) - 4.0f;
-    const bool middle = parameter.synth == Synth::bass && parameter.control >= bass::pitch1 && parameter.control <= bass::pitch3;
+    const bool middle = isPitch();
     drawKnob (g, r.withSizeKeepingCentre (size, size), parameter.toNorm (shown), middle ? parameter.toNorm (bass::inTune) : 0.0f, over ? ink.deep.brighter (0.12f) : ink.deep, theme::paper, ink.wall.interpolatedWith (ink.deep, 0.55f));
     g.setColour (theme::paper);
-    g.setFont (theme::text (15.0f));
-    g.drawText (parameter.info.name, name, juce::Justification::centred, false);
+    g.setFont (nameFont);
+    g.drawText (nameText, name, juce::Justification::centred, false);
     g.setColour (ink.quiet);
-    g.setFont (theme::text (14.0f, theme::Weight::medium));
-    g.drawText (middle ? juce::String (bass::tuningText (shown)) : juce::String (shown), value, juce::Justification::centred, false);
+    g.setFont (valueFont);
+    g.drawText (number, value, juce::Justification::centred, false);
 }
+
+bool Knob::isPitch() const { return parameter.synth == Synth::bass && parameter.control >= bass::pitch1 && parameter.control <= bass::pitch3; }
+
+juce::String Knob::valueText() const { return isPitch() ? juce::String (bass::tuningText (shown)) : juce::String (shown); }
 
 void Knob::change (int v)
 {

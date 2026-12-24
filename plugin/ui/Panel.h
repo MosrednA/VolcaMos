@@ -52,6 +52,7 @@ public:
     void resized() override;
     void refresh();
     static constexpr int stripHeight = 76;
+    static constexpr int narrow = 732, wide = 1132; ///< beside the list of sounds, and without it
 
 private:
     struct Section { juce::String title; std::vector<Knob*> knobs; juce::Rectangle<int> area; };
@@ -67,7 +68,7 @@ private:
     int turns = -1;
 };
 
-class Panel : public juce::Component, public Host
+class Panel : public juce::Component, public Host, private juce::Timer
 {
 public:
     static constexpr int width = 1180, height = 772;
@@ -84,6 +85,11 @@ public:
     juce::PopupMenu moreMenu();
     /** Follows the plugin; the editor calls it many times a second. */
     void refresh();
+    /** Slides the list of sounds away or back; what is about the present sound takes the room. */
+    void showList (bool);
+    bool listShown() const { return list; }
+    /** From 0, with the list, to 1, without it; between the two while it slides. */
+    void setFolded (float);
 
     Browser browser;
     SaveSheet sheet;
@@ -93,14 +99,21 @@ private:
     class Picture;
     void showSynth();
     void channelMenu();
+    void timerCallback() override;
+    int left() const; ///< of all that is about the present sound
+    int soundWidth() const { return width - 24 - left(); }
+    int between (int withList, int without) const { return juce::roundToInt (static_cast<float> (withList) + static_cast<float> (without - withList) * folded); }
 
     theme::Look look;
     std::unique_ptr<Face> face;
     std::unique_ptr<Picture> picture;
+    FoldArrow arrow;
     Selector listen;
     Button play, channel, send, dice, variation, undo, save, more;
     volca::Patch shown;
     juce::String hintTitle, hintText;
     int seenRevision = -1, seenLibrary = -1;
-    bool edited = false;
+    bool edited = false, list;
+    float folded = 0.0f, slideFrom = 0.0f;
+    double slideStart = 0.0;
 };

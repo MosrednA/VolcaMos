@@ -73,6 +73,9 @@ public:
     /** Whether the tags are open; a new window opens the way the last one was left. */
     bool tagsShown() const { return tags; }
     void setTagsShown (bool);
+    /** Whether the list of sounds is there; kept the same way. */
+    bool listShown() const { return withList; }
+    void setListShown (bool);
 
     /** Where the user last said a hand control stands; -1 when they never did. */
     int handNow (volca::Synth s, int hand) const { return hands[static_cast<size_t> (s)][static_cast<size_t> (hand)]; }
@@ -108,6 +111,7 @@ private:
     std::vector<OwnTag> tagged;
     std::array<std::array<int, volca::maxHands>, volca::numSynths> hands;
     double scale = 0.0;
+    bool withList = true;
     bool tags = false;
     int changes = 0;
 };

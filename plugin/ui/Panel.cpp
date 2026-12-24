@@ -6,8 +6,10 @@ using namespace volca;
 
 namespace
 {
-constexpr int margin = 24, listWidth = 372, faceX = margin + listWidth + 28, faceWidth = Panel::width - margin - faceX;
-constexpr int top = 78, soundHeight = 214, sceneTop = top + soundHeight + 10, sceneHeight = 30, faceTop = sceneTop + sceneHeight + 10, pictureWidth = 408;
+constexpr int margin = 24, listWidth = 372, faceX = margin + listWidth + 28;
+static_assert (Face::narrow == Panel::width - margin - faceX && Face::wide == Panel::width - 2 * margin);
+constexpr int top = 78, soundHeight = 214, sceneTop = top + soundHeight + 10, sceneHeight = 30, faceTop = sceneTop + sceneHeight + 10;
+constexpr double slideTime = 220.0; // ms
 const juce::Rectangle<int> keysTab { 206, 14, 164, 44 }, bassTab { 374, 14, 164, 44 };
 } // namespace
 
@@ -343,9 +345,10 @@ void Face::resized()
     int dials = 0;
     for (const auto& h : info (synth).hands)
         dials += h.choices.empty() ? 1 : 0;
-    const int dialWidth = synth == Synth::keys ? 140 : 100;
+    const auto stretched = [this] (int w) { return w * getWidth() / narrow; };
+    const int dialWidth = stretched (synth == Synth::keys ? 140 : 100);
     const int switches = static_cast<int> (hands.size()) - dials;
-    const int switchWidth = synth == Synth::keys ? 130 : (strip.getWidth() - dials * dialWidth) / switches;
+    const int switchWidth = synth == Synth::keys ? stretched (130) : (strip.getWidth() - dials * dialWidth) / switches;
     for (size_t h = 0; h < hands.size(); ++h)
         hands[h]->setBounds (strip.removeFromLeft (info (synth).hands[h].choices.empty() ? dialWidth : switchWidth).withTrimmedRight (5));
 
@@ -380,7 +383,10 @@ void Face::resized()
             auto inside = s.area.withTrimmedTop (22).withTrimmedBottom (4);
             const int each = inside.getWidth() / static_cast<int> (s.knobs.size());
             for (auto* k : s.knobs)
+            {
+                k->setRoom (juce::jlimit (0.0f, 1.0f, static_cast<float> (getWidth() - narrow) / static_cast<float> (wide - narrow)));
                 k->setBounds (inside.removeFromLeft (each).reduced (2, 0));
+            }
         }
     }
 }
@@ -440,7 +446,7 @@ private:
 };
 
 Panel::Panel (VolcaMosProcessor& p)
-    : Host (p), browser (*this), sheet (*this), scenes (*this), picture (std::make_unique<Picture> (*this)),
+    : Host (p), browser (*this), sheet (*this), scenes (*this), picture (std::make_unique<Picture> (*this)), arrow (*this),
       listen (*this, "Listen", "When the song stands still, a chosen sound plays a short pattern: never, once, or over and over while you turn knobs.", { "Off", "Once", "Loop" }),
       play (*this, "Play", "Plays the pattern again. Enter does the same.", Button::Kind::strong),
       channel (*this, "Ch", "The MIDI channel of this volca. Where REAPER sets the channel of the hardware output, that one counts."),
@@ -448,12 +454,13 @@ Panel::Panel (VolcaMosProcessor& p)
       dice (*this, "Roll", "A new sound that needs nothing turned by hand. Key R.", Button::Kind::strong), variation (*this, "Vary", "The same sound, a few steps to the side. Key V."),
       undo (*this, "Undo", "Back to the sound before. Ctrl+Z."), save (*this, "Save", "Name, note, pattern and tags of this sound, and keep it among yours. Key S."),
       more (*this, "More", "Redo, a new empty sound, favourite and delete."),
-      shown (p.capture())
+      shown (p.capture()), list (p.library->listShown())
 {
     setLookAndFeel (&look);
     setOpaque (true);
     setWantsKeyboardFocus (true);
     listen.onChoose = [this] (int i) { plugin.setListen (static_cast<Listen> (i)); };
+    arrow.onClick = [this] { showList (! list); };
     play.onClick = [this] { plugin.isHeard() ? plugin.stopListening() : plugin.play(); };
     channel.onClick = [this] { channelMenu(); };
     send.onClick = [this] { plugin.sendAll(); };
@@ -462,16 +469,51 @@ Panel::Panel (VolcaMosProcessor& p)
     undo.onClick = [this] { plugin.undo(); };
     save.onClick = [this] { editSound(); };
     more.onClick = [this] { moreMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (more).withParentComponent (getTopLevelComponent())); };
-    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &scenes, &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
+    for (juce::Component* c : std::initializer_list<juce::Component*> { &browser, picture.get(), &scenes, &arrow, &listen, &play, &channel, &send, &dice, &variation, &undo, &save, &more })
         addAndMakeVisible (c);
     addChildComponent (sheet);
     browser.onTagRenamed = [this] (const juce::String& from, const juce::String& to) { sheet.tagRenamed (from, to); };
     setSize (width, height);
     showSynth();
+    setFolded (list ? 0.0f : 1.0f);
     refresh();
 }
 
 Panel::~Panel() { setLookAndFeel (nullptr); }
+
+void Panel::showList (bool b)
+{
+    if (b == list)
+        return;
+    list = b;
+    plugin.library->setListShown (b);
+    slideFrom = folded;
+    slideStart = juce::Time::getMillisecondCounterHiRes();
+    if (isShowing())
+        startTimerHz (60);
+    else
+        setFolded (list ? 0.0f : 1.0f);
+}
+
+void Panel::timerCallback()
+{
+    const auto left = 1.0f - static_cast<float> (juce::jmin (1.0, (juce::Time::getMillisecondCounterHiRes() - slideStart) / slideTime));
+    const float to = list ? 0.0f : 1.0f;
+    if (left <= 0.0f)
+        stopTimer();
+    setFolded (left <= 0.0f ? to : to + (slideFrom - to) * left * left * left); // quick, and then it settles
+}
+
+void Panel::setFolded (float f)
+{
+    folded = f;
+    browser.setVisible (folded < 1.0f); // hidden it does not keep the keyboard
+    arrow.setOpen (list);
+    resized();
+    repaint();
+}
+
+int Panel::left() const { return between (faceX, margin); }
 
 void Panel::showSynth()
 {
@@ -480,25 +522,29 @@ void Panel::showSynth()
     sheet.setVisible (false);
     face = std::make_unique<Face> (*this);
     addAndMakeVisible (*face);
-    face->setBounds (faceX, faceTop, faceWidth, height - faceTop - 38);
+    resized();
     repaint();
 }
 
 void Panel::resized()
 {
-    browser.setBounds (margin, top, listWidth, height - top - 38);
+    const int pictureWidth = between (408, 660), button = between (56, 82);
+    browser.setBounds (left() - faceX + margin, top, listWidth, height - top - 38);
+    arrow.setBounds (between (404, 0), (top + height - 38) / 2 - 44, 16, 88); // against the edge of the window when the list is away
     picture->setBounds (width - margin - pictureWidth, top, pictureWidth, soundHeight);
-    scenes.setBounds (faceX, sceneTop, faceWidth, sceneHeight);
-    sheet.setBounds (faceX, top, faceWidth, SaveSheet::lowest);
+    scenes.setBounds (left(), sceneTop, soundWidth(), sceneHeight);
+    sheet.setBounds (left(), top, soundWidth(), SaveSheet::lowest);
+    if (face != nullptr)
+        face->setBounds (left(), faceTop, soundWidth(), height - faceTop - 38);
     send.setBounds (width - margin - 82, 20, 82, 32);
     channel.setBounds (width - margin - 82 - 64, 20, 58, 32);
     play.setBounds (width - margin - 82 - 64 - 82, 20, 64, 32);
     listen.setBounds (width - margin - 82 - 64 - 82 - 176, 20, 170, 32);
-    int x = faceX;
+    int x = left();
     for (auto* b : { &dice, &variation, &undo, &save, &more })
     {
-        b->setBounds (x, top + soundHeight - 34, 56, 34);
-        x += 60;
+        b->setBounds (x, top + soundHeight - 34, button, 34);
+        x += button + 4;
     }
 }
 
@@ -598,7 +644,7 @@ void Panel::paint (juce::Graphics& g)
 
     // The sound
     const auto name = juce::String::fromUTF8 (shown.name.c_str());
-    juce::Rectangle<int> words (faceX, top - 4, faceWidth - pictureWidth - 22, soundHeight - 40);
+    juce::Rectangle<int> words (left(), top - 4, picture->getX() - 22 - left(), soundHeight - 40);
     g.setColour (theme::paper);
     const float size = juce::GlyphArrangement::getStringWidth (theme::display (30.0f), name) > static_cast<float> (words.getWidth()) * 1.7f ? 24.0f : 30.0f;
     g.setFont (theme::display (size));
@@ -631,7 +677,7 @@ void Panel::paint (juce::Graphics& g)
     if (hintTitle.isEmpty())
     {
         g.setColour (i.quiet);
-        g.drawText ("Up and down: next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   Ctrl+Z: undo.", line, juce::Justification::centredLeft, false);
+        g.drawText ("Up and down: next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   L: list.   Ctrl+Z: undo.", line, juce::Justification::centredLeft, false);
         return;
     }
     g.setColour (theme::paper);
@@ -677,7 +723,12 @@ bool Panel::keyPressed (const juce::KeyPress& k)
     else if (plain && letter == 'v') plugin.vary();
     else if (plain && letter == 'n') plugin.startNew();
     else if (plain && letter == 's') editSound();
-    else if (plain && letter == 't') browser.showTags (! browser.tagsShown());
+    else if (plain && letter == 'l') showList (! list);
+    else if (plain && letter == 't')
+    {
+        browser.showTags (! list || ! browser.tagsShown()); // without the list: bring both
+        showList (true);
+    }
     else return false; // the rest is the host's: space plays the song
     return true;
 }

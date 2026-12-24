@@ -22,6 +22,7 @@ Library::Library()
     {
         scale = juce::jlimit (0.0, 2.0, xml->getDoubleAttribute ("scale", 0.0));
         tags = xml->getBoolAttribute ("tags", false);
+        withList = xml->getBoolAttribute ("list", true);
         for (const auto* f : xml->getChildWithTagNameIterator ("Favourite"))
             favourites.add (f->getStringAttribute ("name"));
         for (const auto s : { Synth::keys, Synth::bass })
@@ -39,6 +40,7 @@ void Library::writeSettings()
     juce::XmlElement xml ("VolcaMos");
     xml.setAttribute ("scale", scale);
     xml.setAttribute ("tags", tags ? 1 : 0);
+    xml.setAttribute ("list", withList ? 1 : 0);
     for (const auto& name : favourites)
         xml.createNewChildElement ("Favourite")->setAttribute ("name", name);
     for (const auto s : { Synth::keys, Synth::bass })
@@ -194,6 +196,12 @@ void Library::setWindowScale (double s)
 void Library::setTagsShown (bool b)
 {
     tags = b;
+    writeSettings();
+}
+
+void Library::setListShown (bool b)
+{
+    withList = b;
     writeSettings();
 }
 
