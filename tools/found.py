@@ -190,8 +190,9 @@ def main() -> None:
             if name.lower() in names:
                 raise ValueError(f"Two sounds are called {name}")
             names.add(name.lower())
-            file = folder / f"{number:03} {re.sub(r'[^\w -]', '', name)[:40].strip()}.volcamos"
-            file.write_text(preset(found, name), encoding="utf-8", newline="\n")
+            safe = re.sub(r"[^\w -]", "", name)[:40].strip()
+            file = folder / f"{number:03} {safe}.volcamos"
+            file.write_bytes(preset(found, name).encode("utf-8"))  # bytes: the line ends stay \n on Windows
         print(f"{synth}: {len(list_)} sounds by {len({f.page.maker for f in list_})} makers in {folder}")
 
 
