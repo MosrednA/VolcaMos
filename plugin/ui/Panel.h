@@ -81,6 +81,12 @@ public:
     void mouseMove (const juce::MouseEvent&) override;
     void hint (const juce::String& title, const juce::String& text) override;
     void editSound() override { sheet.open(); }
+    /** Set by the window: the size it is shown at, and a new one (1 is as designed). */
+    std::function<double()> zoom;
+    std::function<void (double)> setZoom;
+    /** The sizes zoom steps through. */
+    static constexpr double zoomSteps[] { 0.6, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0 };
+    void zoomBy (int steps);
     /** What is not needed all the time. */
     juce::PopupMenu moreMenu();
     /** Follows the plugin; the editor calls it many times a second. */

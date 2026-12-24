@@ -143,6 +143,7 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | T | show or hide the tags |
 | L | show or hide the list of sounds |
 | Ctrl+Z, Ctrl+Y | undo, redo; on a Mac Cmd+Z and Cmd+Shift+Z |
+| Ctrl/Cmd + and −, Ctrl/Cmd 0 | zoom in, out, back to 100 % (also under More › Zoom, or drag the corner) |
 
 The **More** button has redo, a new empty sound, favourite and delete.
 

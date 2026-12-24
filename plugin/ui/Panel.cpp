@@ -606,6 +606,19 @@ juce::PopupMenu Panel::moreMenu()
         });
     else
         m.addItem (remove, false, false, nullptr);
+    if (zoom && setZoom)
+    {
+        m.addSeparator();
+        juce::PopupMenu sizes;
+        const double current = zoom();
+        sizes.addItem (juce::String ("Bigger   (") + platform::zoomKey + "+)", [this] { zoomBy (1); });
+        sizes.addItem (juce::String ("Smaller   (") + platform::zoomKey + "-)", [this] { zoomBy (-1); });
+        sizes.addSeparator();
+        for (const double s : zoomSteps)
+            sizes.addItem (juce::String (juce::roundToInt (s * 100)) + " %" + (s == 1.0 ? juce::String ("   (") + platform::zoomKey + "0)" : juce::String()),
+                           true, std::abs (s - current) < 0.01, [this, s] { setZoom (s); });
+        m.addSubMenu ("Zoom   (" + juce::String (juce::roundToInt (current * 100)) + " %)", sizes);
+    }
     m.setLookAndFeel (&look);
     return m;
 }
@@ -705,9 +718,37 @@ void Panel::mouseMove (const juce::MouseEvent& e)
         hint ({}, {});
 }
 
+void Panel::zoomBy (int steps)
+{
+    if (! zoom || ! setZoom)
+        return;
+    const double current = zoom();
+    if (steps == 0)
+        return setZoom (1.0);
+    if (steps > 0)
+    {
+        for (const double s : zoomSteps)
+            if (s > current + 0.01)
+                return setZoom (s);
+    }
+    else
+    {
+        for (auto i = std::size (zoomSteps); i-- > 0;)
+            if (zoomSteps[i] < current - 0.01)
+                return setZoom (zoomSteps[i]);
+    }
+}
+
 bool Panel::keyPressed (const juce::KeyPress& k)
 {
     const auto letter = juce::CharacterFunctions::toLowerCase (k.getTextCharacter());
+    if (k.getModifiers().isCommandDown()) // zoom, also with a sheet open
+    {
+        const int code = k.getKeyCode();
+        if (code == '=' || code == '+') { zoomBy (1); return true; }
+        if (code == '-' || code == '_') { zoomBy (-1); return true; }
+        if (code == '0') { zoomBy (0); return true; }
+    }
     if (sheet.isVisible()) // letters are for its fields
     {
         if (k == juce::KeyPress::escapeKey)
