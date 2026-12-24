@@ -66,8 +66,8 @@ def scenes() -> bytes:
 # 960 ticks a beat at 120: two notes and two controllers, all on channel 2.
 SONG = ["E 480 91 3c 63", "E 0 b1 01 21", "E 480 81 3c 00", "E 0 b1 2c 0c", "E 960 91 40 50", "E 480 81 40 00", "E 480 b1 7b 00"]
 CUTOFF = (6, 1.5, 0.787402)
-# CC 20 chooses scene 2 at 0.5 s, on another channel, with a note right behind it; the parameter Scene goes to 3 at 1.25 s.
-SCENES = ["E 480 91 3c 63", "E 240 81 3c 00", "E 240 b0 14 02", "E 10 91 3c 63", "E 470 81 3c 00", "E 0 b0 14 02", "E 1200 91 3c 63", "E 240 81 3c 00", "E 480 b1 7b 00"]
+# CC 102 (hex 66) chooses scene 2 at 0.5 s, on another channel, with a note right behind it; the parameter Scene goes to 3 at 1.25 s.
+SCENES = ["E 480 91 3c 63", "E 240 81 3c 00", "E 240 b0 66 02", "E 10 91 3c 63", "E 470 81 3c 00", "E 0 b0 66 02", "E 1200 91 3c 63", "E 240 81 3c 00", "E 480 b1 7b 00"]
 SCENE = (28, 1.25, 0.1875)
 
 
@@ -206,7 +206,7 @@ def scene_checks(events: list[Event]) -> dict[str, bool]:
         "the note right behind it has the scene's octave": [e[2] for e in events if e[1] == 0x91] == [36, 60, 72],
         "automation chooses a scene": any(v == 33 and 1.24 <= t < 1.27 for t, v in cutoff),
         "each scene goes out whole, and once": [sum(1 for e in ccs if a <= e[0] < b) for a, b in ((0, 0.45), (0.45, 1.2), (1.2, 2))] == [16, 16, 16],
-        "the CC that chooses stays behind": all(e[2] != 20 for e in events if e[1] & 0xF0 == 0xB0),
+        "the CC that chooses stays behind": all(e[2] != 102 for e in events if e[1] & 0xF0 == 0xB0),
     }
 
 

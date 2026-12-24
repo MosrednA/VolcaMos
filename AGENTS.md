@@ -44,9 +44,11 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - The audition runs only while the host stands still, and stops for the song, for the user's own keys, for another synth or channel, for bypass and when the window closes. Closing the window waits up to
   0.1 s for the audio thread to send the note-offs. It can only sound with the window open, so removing the plugin passes through the same way.
 - The dice change only what goes over MIDI and build on how the synth stands now. Recipes in `core/Dice.cpp` keep high registers and open filters out: no shrill leads.
-- **Scenes**: 16 sounds for each volca, kept in the project and not in the library, so a number always means the same sound. Chosen by CC 20 with value 1 to 16 on any channel, by the parameter `scene`, or by a click.
+- **Scenes**: 16 sounds for each volca, kept in the project and not in the library, so a number always means the same sound. Chosen by CC 102 with value 1 to 16 on any channel, by the parameter `scene`, or by a click.
   The switch is made on the audio thread at the place of the CC: a note right behind it has the new octave, and of the 16 CCs those that differ go first. The CC itself is not passed on; one for an empty scene is.
   The scene that plays already is not sent again, because a clip that goes round says it every time; so a knob turned by hand stays. Another sound from the browser makes the scene "None". Expression stays, as with presets.
+  CC 102 since 2026-12-24, before that 20: on the volca drum, which may come, 20 is EG Attack 1 (split channels) or EG Release of part 1 (single channel). 102 is in none of Korg's charts for the keys, bass and drum.
+  CC 20 is passed on like any other; nobody depended on it yet (user).
 - A hand control is yellow as long as the plugin does not know that the synth stands that way; "Done" tells it. "Hands off" in the browser shows the sounds that need nothing turned.
   The number in a yellow circle is how many controls a sound needs set differently; pointing at the sound names them. Until the first "Done" there are no numbers: they were the same (11) on every sound and the user asked what they were.
 - The user makes, edits, renames and deletes only their own sounds. A name that belongs to an own or found sound is refused, so a name always means one sound. After Delete the sound stays loaded and can
@@ -78,7 +80,7 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
 - Ableton Live 12.4 (Lite) was tested by hand on 2026-12-23 with both volcas: the effect goes on an empty MIDI track, a second track takes its MIDI ("MIDI From", then "VolcaMos") and sends it out.
   Notes and CCs both arrive: one held note, recorded from the keys, changed with every sound, and went from -67 dB with Cutoff at 0 to -40 dB at 127. Live's MIDI To channel replaces the
   plugin's. Its VST3 system folders leave out `%LOCALAPPDATA%\Programs\Common\VST3`, and it hides the plugin window when another track is selected.
-  A saved set opens with its sound and sends it when the song starts. Automation and scenes were tested by recording the second track and reading the saved set: a clip with CC 20, automation of Scene and of Cutoff.
+  A saved set opens with its sound and sends it when the song starts. Automation and scenes were tested by recording the second track and reading the saved set: a clip with CC 20 (the scene CC up to 0.1.5), automation of Scene and of Cutoff.
 - Two tracks in Live do not carry clips. With the plugin on the volca's audio track and one MIDI track that takes its MIDI, browsing and the audition work, but on that MIDI track a clip is silent with Monitor In,
   and with Auto it plays while the plugin's CCs no longer arrive. A sidechain offers no hardware inputs. External Instrument could save a track, but Lite does not have it: untested.
 - **The Octave CC does not move notes that come in over MIDI**, on both volcas (measured 2026-12-23: C#4 stays 277 Hz on the keys at 32', 16', 8' and 4'; A3 stays 220 Hz on the bass at 1 to 6). It does count for the

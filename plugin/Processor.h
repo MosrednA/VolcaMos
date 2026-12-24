@@ -37,7 +37,7 @@ private:
 };
 
 /** Sounds in the project that the song can choose: with this parameter, or with a CC in a clip. */
-inline constexpr int numScenes = 16, sceneCC = 20;
+inline constexpr int numScenes = 16, sceneCC = 102; // free on the keys, the bass and the drum
 
 /** The scene that plays, from 1; 0 when the sound is not one of them. */
 class SceneParameter : public juce::AudioProcessorParameterWithID

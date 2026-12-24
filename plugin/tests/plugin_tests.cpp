@@ -369,6 +369,26 @@ TEST_CASE ("A clip chooses a scene: at once, whole, and in the right register")
     CHECK (t.plugin.scene() == 1);
 }
 
+TEST_CASE ("CC 20 belongs to the volca drum and does not choose a scene")
+{
+    Track t;
+    t.plugin.setListen (Listen::off);
+    t.plugin.load (factory (Synth::keys, "Ghost Ferry"));
+    t.plugin.keepScene (1);
+    t.plugin.load (factory (Synth::keys, "Coal Cart"));
+    t.run (30);
+    t.take();
+    juce::MidiBuffer in;
+    in.addEvent (juce::MidiMessage::controllerEvent (1, 20, 1), 100);
+    t.run (1, in);
+    t.run (30);
+    CHECK (t.plugin.scene() == 0);
+    const auto out = t.take();
+    REQUIRE (out.size() == 1);
+    CHECK (out[0].isControllerOfType (20));
+    CHECK (out[0].getControllerValue() == 1);
+}
+
 TEST_CASE ("The host chooses a scene with the parameter, and the project keeps them")
 {
     Track t;
