@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 
+# macOS: one universal build (Apple silicon and Intel) that runs from macOS 11.
+if (APPLE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS the plugin runs on")
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures of the macOS build")
+endif()
+
 project(VolcaMos VERSION 0.1.5 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)

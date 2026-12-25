@@ -14,7 +14,6 @@ import re
 import sys
 import time
 import uuid
-from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qsl
@@ -162,6 +161,10 @@ def preset(found: Found, name: str) -> str:
 
 def documents() -> Path:
     """Where the plugin looks: Documents can be somewhere else than in the user's folder."""
+    if sys.platform != "win32":  # macOS and Linux: JUCE's userDocumentsDirectory is ~/Documents
+        return Path.home() / "Documents"
+    from ctypes import wintypes
+
     folder = (ctypes.c_byte * 16).from_buffer_copy(uuid.UUID("FDD39AD0-238F-46AF-ADB4-6C85480369C7").bytes_le)
     path = wintypes.LPWSTR()
     if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(folder), 0, None, ctypes.byref(path)) != 0:

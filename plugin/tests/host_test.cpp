@@ -13,7 +13,11 @@ int main (int argc, char** argv)
 
     juce::VST3PluginFormat format;
     juce::OwnedArray<juce::PluginDescription> found;
-    format.findAllTypesForFile (found, juce::File (juce::String (argv[1])).getParentDirectory().getParentDirectory().getParentDirectory().getFullPathName());
+    // The binary sits in Contents/x86_64-win (Windows) or Contents/MacOS (macOS); the bundle is the .vst3 folder above it.
+    auto bundle = juce::File (juce::String (argv[1])).getParentDirectory();
+    while (! bundle.hasFileExtension ("vst3") && bundle != bundle.getParentDirectory())
+        bundle = bundle.getParentDirectory();
+    format.findAllTypesForFile (found, bundle.getFullPathName());
     check (found.size() == 1, "one plugin in the bundle");
     if (found.isEmpty())
         return 1;

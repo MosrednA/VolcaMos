@@ -1,3 +1,10 @@
+# Windows has VST3 only; macOS adds Audio Unit for Logic and GarageBand.
+if (APPLE)
+    set(volcamos_formats VST3 AU)
+else()
+    set(volcamos_formats VST3)
+endif()
+
 # Manufacturer code, plugin code and bundle id are permanent once a build has
 # been used in a DAW project.
 juce_add_plugin(VolcaMos
@@ -11,7 +18,8 @@ juce_add_plugin(VolcaMos
     COPY_PLUGIN_AFTER_BUILD     FALSE
     PLUGIN_MANUFACTURER_CODE    MsrA
     PLUGIN_CODE                 Vmos
-    FORMATS                     VST3
+    FORMATS                     ${volcamos_formats}
+    AU_MAIN_TYPE                kAudioUnitType_MusicEffect
     PRODUCT_NAME                "VolcaMos"
     VST3_CATEGORIES             Fx Tools
 )

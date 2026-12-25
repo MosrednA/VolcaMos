@@ -1,3 +1,4 @@
+#include "../Platform.h"
 #include "Panel.h"
 
 #include "Print.h"
@@ -452,7 +453,7 @@ Panel::Panel (VolcaMosProcessor& p)
       channel (*this, "Ch", "The MIDI channel of this volca. Where REAPER sets the channel of the hardware output, that one counts."),
       send (*this, "Send all", "Sends every control again, for when a knob on the synth was turned by hand."),
       dice (*this, "Roll", "A new sound that needs nothing turned by hand. Key R.", Button::Kind::strong), variation (*this, "Vary", "The same sound, a few steps to the side. Key V."),
-      undo (*this, "Undo", "Back to the sound before. Ctrl+Z."), save (*this, "Save", "Name, note, pattern and tags of this sound, and keep it among yours. Key S."),
+      undo (*this, "Undo", "Back to the sound before. " + platform::undoKey + "."), save (*this, "Save", "Name, note, pattern and tags of this sound, and keep it among yours. Key S."),
       more (*this, "More", "Redo, a new empty sound, favourite and delete."),
       shown (p.capture()), list (p.library->listShown())
 {
@@ -592,16 +593,16 @@ juce::PopupMenu Panel::moreMenu()
 {
     juce::PopupMenu m;
     const auto now = plugin.capture();
-    m.addItem ("Redo   (Ctrl+Y)", plugin.canRedo(), false, [this] { plugin.redo(); });
+    m.addItem ("Redo   (" + platform::redoKey + ")", plugin.canRedo(), false, [this] { plugin.redo(); });
     m.addItem ("New, empty sound   (N)", [this] { plugin.startNew(); });
     m.addItem (plugin.library->isFavourite (now) ? "Remove from favourites" : "Add to favourites", [this, now] { plugin.library->toggleFavourite (now); });
     m.addSeparator();
-    const juce::String remove ("Delete (to the Recycle Bin)");
+    const juce::String remove (platform::deleteToTrash);
     if (const auto* e = plugin.loadedFromUser(); e != nullptr)
         m.addItem (remove, [this, gone = *e] // the sound itself stays loaded and can be saved again
         {
             if (! plugin.library->remove (gone))
-                hint ("Not deleted", "Windows did not let go of " + gone.file.getFullPathName());
+                hint ("Not deleted", platform::os + " did not let go of " + gone.file.getFullPathName());
         });
     else
         m.addItem (remove, false, false, nullptr);
@@ -677,7 +678,7 @@ void Panel::paint (juce::Graphics& g)
     if (hintTitle.isEmpty())
     {
         g.setColour (i.quiet);
-        g.drawText ("Up and down: next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   L: list.   Ctrl+Z: undo.", line, juce::Justification::centredLeft, false);
+        g.drawText ("Up and down: next sound.   Enter: hear it again.   R: roll.   V: vary.   N: new.   S: save.   T: tags.   L: list.   " + platform::undoKey + ": undo.", line, juce::Justification::centredLeft, false);
         return;
     }
     g.setColour (theme::paper);
@@ -718,7 +719,8 @@ bool Panel::keyPressed (const juce::KeyPress& k)
     else if (k == juce::KeyPress::upKey) browser.step (-1);
     else if (k == juce::KeyPress::returnKey) plugin.play();
     else if (k == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0)) plugin.undo();
-    else if (k == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0)) plugin.redo();
+    else if (k == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0)
+             || k == juce::KeyPress ('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0)) plugin.redo();
     else if (plain && letter == 'r') plugin.roll();
     else if (plain && letter == 'v') plugin.vary();
     else if (plain && letter == 'n') plugin.startNew();

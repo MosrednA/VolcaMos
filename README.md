@@ -47,6 +47,20 @@ Every sound draws its own landscape, and every setting has a place in it. Turn a
 
 The plugin is not signed. If Windows holds it back, right-click the zip, choose Properties, tick Unblock, and unpack it again.
 
+### macOS
+
+On macOS, VolcaMos builds as a universal VST3 and Audio Unit (Apple silicon and Intel, macOS 11 or newer). You need the Xcode Command Line Tools, CMake 3.24 or newer and Ninja (`brew install cmake ninja`).
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+tools/install.sh     # to ~/Library/Audio/Plug-Ins/{VST3,Components}, signed ad hoc
+tools/package.sh     # build/VolcaMos-<version>-macos.zip
+```
+
+The plugin is not notarized. A downloaded copy may need `xattr -dr com.apple.quarantine` on the bundle before a DAW loads it. Logic does not pass an Audio Unit's MIDI on to a hardware output, so on a Mac use the VST3 in Live or REAPER to drive the volca.
+
 ### Build it yourself
 
 You need Visual Studio with C++ and CMake 3.24 or newer. JUCE and Catch2 are fetched.

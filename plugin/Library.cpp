@@ -1,3 +1,4 @@
+#include "Platform.h"
 #include "Library.h"
 
 using namespace volca;
@@ -287,7 +288,7 @@ juce::String Library::replace (const Entry& old, const Patch& patch)
     if (const auto problem = save (patch); problem.isNotEmpty())
         return problem;
     if (oldFile != fileFor (patch.synth, juce::String::fromUTF8 (patch.name.c_str())) && ! oldFile.moveToTrash())
-        return "Saved, but Windows did not let go of " + oldFile.getFullPathName() + ".";
+        return "Saved, but " + platform::os + " did not let go of " + oldFile.getFullPathName() + ".";
     if (before != after)
         moveSound (before, after);
     refresh();
