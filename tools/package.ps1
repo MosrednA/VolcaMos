@@ -15,7 +15,9 @@ Copy-Item (Join-Path $root 'tools\found.py'), (Join-Path $root 'tools\found.txt'
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $folder 'licences\VolcaMos-AGPLv3.txt')
 Copy-Item (Join-Path $root 'plugin\fonts\OFL-*.txt') (Join-Path $folder 'licences')
 Set-Content (Join-Path $folder 'READ ME.txt') @"
-VolcaMos $version
+VolcaMos $version for Windows (64-bit Windows 10 or 11)
+
+Close your DAW first if you had an older version.
 
 1. Copy the folder VolcaMos.vst3 to C:\Program Files\Common Files\VST3
 2. Let your DAW scan for new plugins.
@@ -23,10 +25,12 @@ VolcaMos $version
 
 If Windows holds the plugin back: right-click the zip, Properties, Unblock, and unpack it again.
 
-242 more sounds, shared by other owners on VolcaShare (needs Python):
+242 more sounds, shared by other owners on VolcaShare (needs Python 3.9 or newer; run it in this folder):
     python tools\found.py
 
-How to set it up, and the source: https://github.com/MosrednA/VolcaMos
+Scenes are chosen with CC 102. Up to version 0.1.5 that was CC 20.
+
+How to set it up in REAPER and Ableton Live, and the source: https://github.com/MosrednA/VolcaMos
 VolcaMos is free software under the AGPLv3. volca is a trademark of Korg, which has nothing to do with this project.
 "@
 Compress-Archive -Path $folder -DestinationPath $zip -Force

@@ -4,7 +4,7 @@
 
 **Browse your Korg volca keys and volca bass like a software synth.** Press arrow down and the next sound is on the real hardware, playing.
 
-A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows that is that memory: it sends a whole sound over MIDI in an instant, plays you a short pattern with it, and shows what is left to turn by hand.
+A volca has no memory for sounds. VolcaMos is a VST3 plugin for Windows and macOS that is that memory: it sends a whole sound over MIDI in an instant, plays you a short pattern with it, and shows what is left to turn by hand.
 
 ![Walking through the sounds of both volcas, with the tags folding out and the list of sounds sliding away](docs/browse.gif)
 
@@ -41,29 +41,41 @@ Every sound draws its own landscape, and every setting has a place in it. Turn a
 
 ## Install
 
-1. Download the zip from the [latest release](https://github.com/MosrednA/VolcaMos/releases/latest) and unpack it. You need 64-bit Windows 10 or 11.
-2. Copy the folder `VolcaMos.vst3` to `C:\Program Files\Common Files\VST3`.
-3. Let your DAW scan for new plugins.
+Download the zip for your computer from the [latest release](https://github.com/MosrednA/VolcaMos/releases/latest) and unpack it. Close your DAW first if you had an older version.
+
+| | Download | You need |
+| --- | --- | --- |
+| **Windows** | `VolcaMos-<version>-windows-x64.zip` | 64-bit Windows 10 or 11 |
+| **macOS** (beta) | `VolcaMos-<version>-macos.zip` | macOS 11 or newer, Apple silicon or Intel |
+
+### Windows
+
+1. Copy the folder `VolcaMos.vst3` to `C:\Program Files\Common Files\VST3`.
+2. Let your DAW scan for new plugins.
 
 The plugin is not signed. If Windows holds it back, right-click the zip, choose Properties, tick Unblock, and unpack it again.
 
 ### macOS
 
-On macOS, VolcaMos builds as a universal VST3 and Audio Unit (Apple silicon and Intel, macOS 11 or newer). You need the Xcode Command Line Tools, CMake 3.24 or newer and Ninja (`brew install cmake ninja`).
+1. In Finder, choose Go > Go to Folder and enter `~/Library/Audio/Plug-Ins`. This Library folder is hidden, so you do not see it otherwise.
+2. Copy `VolcaMos.vst3` to the folder `VST3` in there. Make that folder if it does not exist.
+3. The plugin is not notarized by Apple, so macOS holds a downloaded copy back. Open Terminal and run this once:
 
-```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure
-tools/install.sh     # to ~/Library/Audio/Plug-Ins/{VST3,Components}, signed ad hoc
-tools/package.sh     # build/VolcaMos-<version>-macos.zip
-```
+   ```bash
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/VolcaMos.vst3
+   ```
 
-The plugin is not notarized. A downloaded copy may need `xattr -dr com.apple.quarantine` on the bundle before a DAW loads it. Logic does not pass an Audio Unit's MIDI on to a hardware output, so on a Mac use the VST3 in Live or REAPER to drive the volca.
+4. Let your DAW scan for new plugins.
+
+**Use the VST3, in REAPER or Ableton Live.** The zip also has an Audio Unit, `VolcaMos.component`, which goes in the folder `Components`; run the same command on it there. Logic does not pass an Audio Unit's MIDI on to a hardware output, so VolcaMos cannot drive a volca from Logic.
+
+**Why beta:** the Mac version is new in 0.2.0. It passes its tests and Apple's check for Audio Units, but it has been used far less than the Windows version. If something is wrong, please [open an issue](https://github.com/MosrednA/VolcaMos/issues) with your macOS version, your Mac and your DAW.
 
 ### Build it yourself
 
-You need Visual Studio with C++ and CMake 3.24 or newer. JUCE and Catch2 are fetched.
+You need CMake 3.24 or newer. JUCE and Catch2 are fetched.
+
+**Windows**, with Visual Studio and its C++ tools:
 
 ```powershell
 git clone https://github.com/MosrednA/VolcaMos.git
@@ -73,11 +85,25 @@ cmake --build build --config Release
 .\tools\install.ps1
 ```
 
-The last line copies the plugin to your own VST3 folder, `%LOCALAPPDATA%\Programs\Common\VST3`. Let your DAW scan for new plugins after that. If a long path stops the build, clone into a short folder such as `C:\src`.
+The last line copies the plugin to your own VST3 folder, `%LOCALAPPDATA%\Programs\Common\VST3`. If a long path stops the build, clone into a short folder such as `C:\src`.
+
+**macOS**, with the Xcode Command Line Tools and Ninja (`brew install cmake ninja`):
+
+```bash
+git clone https://github.com/MosrednA/VolcaMos.git
+cd VolcaMos
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+tools/install.sh
+```
+
+The last line copies the VST3 and the Audio Unit to `~/Library/Audio/Plug-Ins` and signs them for your own Mac, so the `xattr` command is not needed.
+
+Let your DAW scan for new plugins after that.
 
 ## Set up
 
-VolcaMos sends MIDI out through your DAW, so the DAW must be able to pass a plugin's MIDI on to a hardware output. It was made in REAPER and also tested in Ableton Live 12.
+VolcaMos sends MIDI out through your DAW, so the DAW must be able to pass a plugin's MIDI on to a hardware output. It was made in REAPER and also tested in Ableton Live 12, both on Windows.
 
 First, on the volca, turn on **MIDI RX Short Message**.
 
@@ -100,7 +126,7 @@ Live passes a plugin's MIDI on through a second track, so each volca takes two M
 
 With only two tracks you can still browse, and play on the volca itself: put VolcaMos on the audio track of the volca, and let one MIDI track take its MIDI from there as in steps 3 and 4. Clips with notes need the third track.
 
-Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you built the plugin yourself, choose that folder as the VST3 custom folder.
+Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you built the plugin yourself on Windows, choose that folder as the VST3 custom folder.
 
 ### In every DAW
 
@@ -116,7 +142,7 @@ A volca sends nothing back: a knob you turn on the synth is invisible to the plu
 | N, S | new sound, save |
 | T | show or hide the tags |
 | L | show or hide the list of sounds |
-| Ctrl+Z, Ctrl+Y | undo, redo |
+| Ctrl+Z, Ctrl+Y | undo, redo; on a Mac Cmd+Z and Cmd+Shift+Z |
 
 The **More** button has redo, a new empty sound, favourite and delete.
 
@@ -134,7 +160,7 @@ The row under the picture holds 16 sounds for each volca. They are saved with yo
 
 - **Click an empty one** to put the present sound there. Click a filled one to choose it.
 - **Right-click** to put another sound in it, or to empty it.
-- **From a clip or MIDI item:** CC 102 with the number of the scene as its value, 1 to 16. In Ableton Live that is an envelope in the clip: MIDI Ctrl, then 102.
+- **From a clip or MIDI item:** CC 102 with the number of the scene as its value, 1 to 16. In Ableton Live that is an envelope in the clip: MIDI Ctrl, then 102. Up to version 0.1.5 this was CC 20: change it in clips you made before.
 - **With automation:** the parameter **Scene**.
 
 A whole sound takes 30 ms to send, and what differs goes first. For a clean start, put the change just before the first note. What only a hand can set does not change along, so sounds that agree on the yellow controls go best together.
@@ -147,21 +173,29 @@ A whole sound takes 30 ms to send, and what differs goes first. For a clean star
 - **Put it on a sound:** right-click the sound and choose **Your tags**.
 - **Rename or delete it:** right-click the tag.
 
-They have a line around them, and they filter and search like the others. They are kept in `Documents\VolcaMos\Tags.xml`, not in the sound's own file, so they do not travel along when you share a sound.
+They have a line around them, and they filter and search like the others. They are kept in `Documents/VolcaMos/Tags.xml`, not in the sound's own file, so they do not travel along when you share a sound.
 
 ## More sounds
+
+On Windows, in the unpacked folder of the download:
 
 ```powershell
 python tools/found.py
 ```
 
-The script is in the download too, and needs [Python](https://www.python.org). It reads 242 shared patches, 144 for the keys and 98 for the bass, from VolcaShare into `Documents\VolcaMos\Found`. Nobody states a licence for them, so this repository has only the links. In the list, right-click a sound to open its maker's page. [Sources](docs/sources.md)
+On a Mac:
+
+```bash
+python3 tools/found.py
+```
+
+The script needs [Python](https://www.python.org) 3.9 or newer. A Mac offers to install it, with Apple's command line tools, the first time you run the command. It reads 242 shared patches, 144 for the keys and 98 for the bass, from VolcaShare into `Documents/VolcaMos/Found`. Nobody states a licence for them, so this repository has only the links. In the list, right-click a sound to open its maker's page. [Sources](docs/sources.md)
 
 Thank you to everyone who shares patches there.
 
 ## Your sounds are text
 
-They are in `Documents\VolcaMos\Presets`, one small file each, easy to share or edit. A few lines of one:
+They are in `Documents/VolcaMos/Presets`, on Windows and on a Mac, one small file each, easy to share or edit. A few lines of one:
 
 ```
 volcamos 1
@@ -179,6 +213,10 @@ hand wave1 Saw
 ## For developers
 
 `core/` is plain C++20 without JUCE: the controls of both synths, the preset format, the pacing of the MIDI messages, the patterns and the dice. `plugin/` is the JUCE side. `ctest --test-dir build -C Release` runs the tests. [AGENTS.md](AGENTS.md) has the full map, the CC tables and the reasons behind the behaviour.
+
+## Thanks
+
+To [Dowager Code](https://github.com/dowagercode), who built the macOS version.
 
 ## Licence
 

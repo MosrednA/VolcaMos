@@ -23,19 +23,31 @@ cp "$root/tools/found.py" "$root/tools/found.txt" "$folder/tools/"
 cp "$root/LICENSE" "$folder/licences/VolcaMos-AGPLv3.txt"
 cp "$root"/plugin/fonts/OFL-*.txt "$folder/licences/"
 cat > "$folder/READ ME.txt" <<TXT
-VolcaMos $version for macOS (Apple silicon and Intel, macOS 11 or newer)
+VolcaMos $version for macOS, beta (Apple silicon and Intel, macOS 11 or newer)
 
-1. Copy VolcaMos.vst3 to ~/Library/Audio/Plug-Ins/VST3
-   and VolcaMos.component (Audio Unit) to ~/Library/Audio/Plug-Ins/Components
-2. The plugin is not notarized. If macOS holds it back, open Terminal and run:
-       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/VolcaMos.vst3 ~/Library/Audio/Plug-Ins/Components/VolcaMos.component
-3. Let your DAW scan for new plugins.
-4. On the volca, turn on MIDI RX Short Message.
+Close your DAW first if you had an older version.
 
-242 more sounds, shared by other owners on VolcaShare:
+1. In Finder, choose Go > Go to Folder and enter ~/Library/Audio/Plug-Ins
+2. Copy VolcaMos.vst3 to the folder VST3 in there. Make that folder if it does not exist.
+3. The plugin is not notarized by Apple, so macOS holds it back. Open Terminal and run:
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/VolcaMos.vst3
+4. Let your DAW scan for new plugins.
+5. On the volca, turn on MIDI RX Short Message.
+
+Use the VST3, in REAPER or Ableton Live. VolcaMos.component is the same plugin as an Audio Unit; it
+goes in the folder Components and needs the same command:
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/VolcaMos.component
+Logic does not pass an Audio Unit's MIDI on to a hardware output, so it cannot drive a volca.
+
+242 more sounds, shared by other owners on VolcaShare (needs Python 3.9 or newer; run it in this folder):
     python3 tools/found.py
 
-How to set it up, and the source: https://github.com/MosrednA/VolcaMos
+Scenes are chosen with CC 102. Up to version 0.1.5 that was CC 20.
+
+This version is new and has been used far less than the one for Windows. If something is wrong:
+https://github.com/MosrednA/VolcaMos/issues
+
+How to set it up in REAPER and Ableton Live, and the source: https://github.com/MosrednA/VolcaMos
 VolcaMos is free software under the AGPLv3. volca is a trademark of Korg, which has nothing to do with this project.
 TXT
 (cd "$root/build/package" && ditto -c -k --keepParent "$name" "$zip")
