@@ -3,7 +3,7 @@
 VST3 plugin (Windows x64 and macOS universal, there also as Audio Unit; JUCE, C++20) that controls a Korg volca keys and a volca bass from REAPER over MIDI CC, and lets you browse presets and hear
 each one on the real synth at once. By MosrednA. Interface text is English. What belongs to the maker's own computer and studio is in `AGENTS.local.md`, which is not in git; read it when it is there.
 
-Status: 2026-12-25, version 0.2.0. The macOS build came from Dowager Code (pull request 2) and is a beta: tests and auval pass, but nobody here has driven a volca with it from a DAW on a Mac. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. **The 80 own
+Status: 2026-12-27, version 0.3.0. The macOS build came from Dowager Code (pull request 2) and is a beta: tests and auval pass, and Dowager Code drove a volca keys with the 0.2.0 zip from Live 12; nobody here has tried that on a Mac. The route is proven: both volcas follow the plugin, from REAPER and from Ableton Live. Moving notes with Octave is tested without the hardware. **The 80 own
 sounds were designed from the parameters**, not by ear; expect corrections. 242 patches by other people come from VolcaShare with exact values.
 
 ## Where things are
@@ -79,6 +79,7 @@ Without `PLUGINVAL_EXECUTABLE` that one test is left out. `reaper_route.py` need
   as they were filtered; T brings the list back with its tags open. Kept in the settings like the tags. The first time the list is open and the tags are folded (user, 2026-12-24).
   The user chose the grip from four drawn ones; not chosen: a small tab beside Tags (the first), a round button, a line over the whole height with a bare arrow, a button in the row of the search field.
   Sketched and not chosen: every name on one screen in columns by kind, a map from dark to bright, a small window.
+- Zoom (Dowager Code, pull request 3): Ctrl or Cmd with +, - and 0, and More > Zoom, in steps from 60 to 200 %, the range of dragging the corner. The keys also work with the save sheet open. The size is kept when the window closes.
 - The picture is different for each synth and shows every setting (a test holds that), without jumps while a knob turns: no random numbers from a hash. The pictures must tell sounds apart;
   `--prints 48x34` of the snapshot tool draws them all on one sheet. Median distance to the most similar one went from 4.8 to 12.1 (keys) and 2.2 to 10.2 (bass), of 255.
   Rejected: thin strands of snow or lava, and even stripes under a flat rim ("slierten").

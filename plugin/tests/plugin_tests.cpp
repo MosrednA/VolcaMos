@@ -1200,6 +1200,41 @@ TEST_CASE ("The keys of the window")
     CHECK (t.plugin.capture().synth == Synth::bass);
 }
 
+
+TEST_CASE ("Zoom steps with the keys and from the menu, and is kept")
+{
+    Library::useRoot (juce::File::createTempFile ("volcamos"));
+    Track t;
+    const auto ctrl = juce::ModifierKeys::commandModifier;
+    {
+        Editor editor (t.plugin);
+        auto& panel = editor.panel;
+        const auto percent = [&] { return juce::roundToInt (100.0 * editor.getWidth() / Panel::width); };
+        CHECK (percent() == 100);
+        for (const int p : { 110, 125, 150, 175, 200, 200 })
+        {
+            CHECK (panel.keyPressed (juce::KeyPress ('=', ctrl, 0)));
+            CHECK (percent() == p);
+        }
+        CHECK (panel.keyPressed (juce::KeyPress ('0', ctrl, 0)));
+        CHECK (editor.getBounds().withZeroOrigin() == juce::Rectangle<int> (Panel::width, Panel::height));
+        for (const int p : { 90, 75, 60, 60 })
+        {
+            CHECK (panel.keyPressed (juce::KeyPress ('-', ctrl, 0)));
+            CHECK (percent() == p);
+        }
+        editor.setSize (juce::roundToInt (Panel::width * 1.18), juce::roundToInt (Panel::height * 1.18)); // dragged, between two steps
+        panel.keyPressed (juce::KeyPress ('+', ctrl, 0));
+        CHECK (percent() == 125);
+        CHECK_FALSE (panel.keyPressed (juce::KeyPress ('=', 0, '='))); // without Ctrl the host's
+        panel.editSound();
+        CHECK (panel.keyPressed (juce::KeyPress ('-', ctrl, 0)));
+        CHECK (percent() == 110);
+        CHECK (panel.sheet.isVisible());
+    }
+    Editor again (t.plugin);
+    CHECK (std::abs (again.getWidth() - Panel::width * 1.1) <= 1.0);
+}
 int main (int argc, char** argv)
 {
     const juce::ScopedJuceInitialiser_GUI gui;

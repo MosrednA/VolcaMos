@@ -611,11 +611,11 @@ juce::PopupMenu Panel::moreMenu()
         m.addSeparator();
         juce::PopupMenu sizes;
         const double current = zoom();
-        sizes.addItem (juce::String ("Bigger   (") + platform::zoomKey + "+)", [this] { zoomBy (1); });
-        sizes.addItem (juce::String ("Smaller   (") + platform::zoomKey + "-)", [this] { zoomBy (-1); });
+        sizes.addItem (juce::String ("Bigger   (") + platform::zoomKey + "++)", [this] { zoomBy (1); });
+        sizes.addItem (juce::String ("Smaller   (") + platform::zoomKey + "+-)", [this] { zoomBy (-1); });
         sizes.addSeparator();
         for (const double s : zoomSteps)
-            sizes.addItem (juce::String (juce::roundToInt (s * 100)) + " %" + (s == 1.0 ? juce::String ("   (") + platform::zoomKey + "0)" : juce::String()),
+            sizes.addItem (juce::String (juce::roundToInt (s * 100)) + " %" + (s == 1.0 ? juce::String ("   (") + platform::zoomKey + "+0)" : juce::String()),
                            true, std::abs (s - current) < 0.01, [this, s] { setZoom (s); });
         m.addSubMenu ("Zoom   (" + juce::String (juce::roundToInt (current * 100)) + " %)", sizes);
     }
