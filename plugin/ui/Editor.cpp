@@ -15,6 +15,12 @@ Editor::Editor (VolcaMosProcessor& p) : juce::AudioProcessorEditor (p), panel (p
     openedAt = plugin.library->windowScale();
     openedAt = openedAt < smallest ? 1.0 : juce::jmin (openedAt, largest);
     setSize (juce::roundToInt (Panel::width * openedAt), juce::roundToInt (Panel::height * openedAt));
+    panel.zoom = [this] { return scale(); };
+    panel.setZoom = [this] (double s)
+    {
+        s = juce::jlimit (smallest, largest, s);
+        setSize (juce::roundToInt (Panel::width * s), juce::roundToInt (Panel::height * s));
+    };
     startTimerHz (framesPerSecond);
 }
 
