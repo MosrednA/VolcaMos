@@ -124,6 +124,8 @@ Live passes a plugin's MIDI on through a second track, so each volca takes two M
 4. Set **MIDI To** of that second track to your MIDI output and the channel of the volca. That channel counts, not the one in VolcaMos.
 5. For the sound, set an audio track to the input the volca comes back on, with **Monitor** on **In**.
 
+If the volca plays notes of its own while Live's transport runs, Live is sending it MIDI clock and its own sequencer starts along. Under Tempo & MIDI, turn off **Sync** for the MIDI output your volca is on.
+
 With only two tracks you can still browse, and play on the volca itself: put VolcaMos on the audio track of the volca, and let one MIDI track take its MIDI from there as in steps 3 and 4. Clips with notes need the third track.
 
 Live does not look in `%LOCALAPPDATA%\Programs\Common\VST3` by itself. If you built the plugin yourself on Windows, choose that folder as the VST3 custom folder.
